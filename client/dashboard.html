@@ -1,0 +1,4545 @@
+ <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edu Battle - Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/early_learn.css">
+    <!-- Lucide Icons (clean SVG icon library) -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        .markdown-body { color: rgba(255,255,255,0.9); font-size: 1.05rem; line-height: 1.6; }
+        .markdown-body h1, .markdown-body h2, .markdown-body h3 { color: white; margin-top: 1.5em; margin-bottom: 0.5em; font-family: 'Outfit', sans-serif; font-weight: 700; }
+        .markdown-body h1 { font-size: 1.8rem; } .markdown-body h2 { font-size: 1.5rem; } .markdown-body h3 { font-size: 1.3rem; }
+        .markdown-body ul, .markdown-body ol { padding-left: 1.5em; margin-bottom: 1em; }
+        .markdown-body li { margin-bottom: 0.5em; }
+        .markdown-body strong { color: #d8b4fe; font-weight: 700; }
+        .markdown-body code { background: rgba(255,255,255,0.1); padding: 0.2em 0.4em; border-radius: 4px; font-family: monospace; font-size: 0.9em; }
+        .markdown-body pre { background: rgba(0,0,0,0.3); padding: 1em; border-radius: 8px; overflow-x: auto; margin-bottom: 1em; border: 1px solid var(--glass-border); }
+        .markdown-body blockquote { border-left: 4px solid #a855f7; padding-left: 1em; color: rgba(255,255,255,0.7); margin-left: 0; margin-bottom: 1em; }
+        .markdown-body p { margin-bottom: 1em; }
+        
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            /* ── Background ── */
+            --bg: #0f172a;
+            --bg-card: rgba(255, 255, 255, 0.04);
+            --bg-card2: rgba(255, 255, 255, 0.06);
+
+            /* ── Borders ── */
+            --border: rgba(255, 255, 255, 0.08);
+            --border-accent: rgba(255, 255, 255, 0.14);
+
+            /* ── Brand (purple→pink, same as index) ── */
+            --purple: #9333ea;
+            --pink: #ec4899;
+            --gradient: linear-gradient(135deg, #9333ea, #ec4899);
+            --gradient-text: linear-gradient(135deg, #a855f7, #f472b6);
+            --gradient-alt: linear-gradient(135deg, #06b6d4, #9333ea);
+
+            /* ── Functional accent colours ── */
+            --primary: #a855f7;
+            /* purple – main CTA / active */
+            --primary-dim: rgba(168, 85, 247, 0.12);
+            --primary-glow: rgba(168, 85, 247, 0.3);
+            --secondary: #06b6d4;
+            /* cyan – secondary actions */
+            --secondary-dim: rgba(6, 182, 212, 0.12);
+            --green: #22c55e;
+            /* correct / win */
+            --amber: #eab308;
+            /* XP / streak */
+            --accent-red: #f87171;
+            /* wrong / loss */
+            --accent-amber: #fbbf24;
+
+            /* ── Text ── */
+            --text: #f1f5f9;
+            --text-muted: #475569;
+            --text-soft: #94a3b8;
+
+            /* ── Fonts (same as index.html) ── */
+            --font-head: 'Outfit', sans-serif;
+            --font-body: 'Inter', sans-serif;
+
+            /* ── Layout ── */
+            --radius: 16px;
+            --radius-sm: 10px;
+            --sidebar-w: 220px;
+
+            /* ── Shadows ── */
+            --shadow-glow: 0 0 40px rgba(147, 51, 234, 0.25);
+            --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── Scanline effect ── */
+        .scanline {
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.03) 2px, rgba(0, 0, 0, 0.03) 4px);
+            z-index: 9999;
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-w);
+            height: 100vh;
+            background: #141b2d;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem 1rem;
+            z-index: 100;
+        }
+
+        /* ── Logo: single row "Edu Battle" ── */
+        .logo-text {
+            font-family: var(--font-head);
+            font-size: 1.35rem;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            color: var(--text);
+            padding: 0.25rem 0.75rem 1.5rem;
+            white-space: nowrap;
+            line-height: 1;
+        }
+
+        /* "Battle" gets the brand gradient */
+        .logo-text .battle {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-section-label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 0 0.75rem;
+            margin: 1rem 0 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.6rem 0.75rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            color: var(--text-soft);
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.18s;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            text-decoration: none;
+            font-family: var(--font-body);
+        }
+
+        .nav-item:hover {
+            background: rgba(147, 51, 234, 0.08);
+            color: var(--text);
+        }
+
+        .nav-item.active {
+            background: rgba(147, 51, 234, 0.14);
+            color: #c084fc;
+            font-weight: 600;
+        }
+
+        .nav-item .nav-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        .nav-item .nav-icon svg {
+            width: 16px;
+            height: 16px;
+            stroke-width: 1.8;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* ── XP / LEVEL in sidebar ── */
+        .sidebar-xp {
+            background: var(--bg-card2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 0.85rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .xp-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.4rem;
+        }
+
+        .xp-row .level-badge {
+            font-family: var(--font-head);
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--primary);
+            background: var(--primary-dim);
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+
+        .xp-row .xp-nums {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .xp-bar-bg {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .xp-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+
+        /* Profile pill in sidebar */
+        .profile-pill {
+            width: 100%;
+            border: 1px solid transparent;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.18s;
+            text-align: left;
+            font-family: var(--font-body);
+        }
+
+        .profile-pill:hover {
+            background: rgba(147, 51, 234, 0.08);
+            border-color: rgba(147, 51, 234, 0.28);
+        }
+
+        .profile-pill.active {
+            background: rgba(147, 51, 234, 0.16);
+            border-color: rgba(168, 85, 247, 0.4);
+        }
+
+        .avatar-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .avatar-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-info {
+            min-width: 0;
+        }
+
+        .profile-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .profile-sub {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* ── MAIN AREA ── */
+        #dashboard-screen,
+        .spa-page {
+            margin-left: var(--sidebar-w);
+            min-height: 100vh;
+            flex-direction: column;
+            width: calc(100% - var(--sidebar-w));
+            box-sizing: border-box;
+        }
+
+        #dashboard-screen {
+            display: flex;
+        }
+
+        /* ── TOPBAR ── */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: #131929;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            padding: 0 2rem;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .class-selector select {
+            background: var(--bg-card);
+            border: 1px solid var(--border-accent);
+            color: var(--text);
+            font-family: var(--font-body);
+            font-size: 0.8rem;
+            padding: 0.4rem 0.75rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            outline: none;
+        }
+
+        .saving-indicator {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--primary);
+            opacity: 0;
+            margin-left: 0.4rem;
+            transition: opacity 0.3s;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            color: var(--text-soft);
+            cursor: pointer;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: all 0.18s;
+        }
+
+        .icon-btn:hover {
+            background: rgba(168, 85, 247, 0.12);
+            border-color: rgba(168, 85, 247, 0.35);
+            color: var(--primary);
+        }
+
+        .badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--accent-red);
+            color: white;
+            font-size: 0.6rem;
+            font-weight: 700;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Dropdown wrapper */
+        .dropdown-wrapper {
+            position: relative;
+        }
+
+        /* ── Profile Nav Button ── */
+        #profile-nav-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            background: linear-gradient(#131929, #131929) padding-box,
+                linear-gradient(135deg, #9333ea, #ec4899) border-box;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            padding: 0;
+            color: var(--text-soft);
+            position: relative;
+        }
+
+        #profile-nav-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 14px rgba(147, 51, 234, 0.45);
+            color: white;
+        }
+
+        /* Active indicator dot on profile btn */
+        #profile-nav-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 0px;
+            right: 0px;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #22c55e;
+            border: 2px solid #131929;
+        }
+
+        /* ── Profile Dropdown ── */
+        .profile-dropdown {
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            width: 260px;
+            background: #131929;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+            display: none;
+            z-index: 400;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75),
+                0 0 0 1px rgba(255, 255, 255, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        .profile-dropdown.open {
+            display: block;
+            animation: dropdown-pop 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes dropdown-pop {
+            from {
+                opacity: 0;
+                transform: translateY(-10px) scale(0.93);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Gradient header band */
+        .pd-info {
+            padding: 1.1rem 1rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            background: linear-gradient(135deg, rgba(147, 51, 234, 0.18), rgba(236, 72, 153, 0.12));
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            position: relative;
+        }
+
+        .pd-info::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at top right, rgba(147, 51, 234, 0.15), transparent 70%);
+            pointer-events: none;
+        }
+
+        /* Avatar circle */
+        .pd-avatar {
+            width: 46px;
+            height: 46px;
+            min-width: 46px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #06b6d4, #9333ea);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            position: relative;
+            box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.3), 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Details column */
+        .pd-details {
+            min-width: 0;
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .pd-name {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.2;
+        }
+
+        .pd-username {
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.45);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 2px;
+            line-height: 1.3;
+        }
+
+        .pd-class-tag {
+            display: inline-block;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            background: rgba(168, 85, 247, 0.2);
+            color: #c084fc;
+            border: 1px solid rgba(168, 85, 247, 0.35);
+            border-radius: 20px;
+            padding: 2px 8px;
+            margin-top: 5px;
+        }
+
+        /* Online status row */
+        .pd-status-row {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.65rem;
+            color: #22c55e;
+            font-weight: 600;
+            margin-top: 4px;
+            letter-spacing: 0.3px;
+        }
+
+        .pd-status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 6px #22c55e;
+        }
+
+        /* Actions */
+        .pd-actions {
+            padding: 0.5rem;
+        }
+
+        .pd-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            width: 100%;
+            padding: 0.62rem 0.85rem;
+            border: none;
+            background: none;
+            color: rgba(255, 255, 255, 0.6);
+            font-family: var(--font-body, sans-serif);
+            font-size: 0.83rem;
+            font-weight: 500;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.14s, color 0.14s;
+            text-align: left;
+            line-height: 1;
+        }
+
+        .pd-btn .pd-btn-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            transition: background 0.14s;
+        }
+
+        .pd-btn:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+        }
+
+        .pd-btn:hover .pd-btn-icon {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .pd-btn.danger {
+            color: #f87171;
+        }
+
+        .pd-btn.danger .pd-btn-icon {
+            background: rgba(248, 113, 113, 0.1);
+        }
+
+        .pd-btn.danger:hover {
+            background: rgba(248, 113, 113, 0.1);
+            color: #fca5a5;
+        }
+
+        .pd-btn.danger:hover .pd-btn-icon {
+            background: rgba(248, 113, 113, 0.18);
+        }
+
+        .pd-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.06);
+            margin: 0.3rem 0.5rem;
+        }
+
+        /* ── Class badge (read-only) ── */
+        .class-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--text-soft);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: var(--radius-sm);
+            padding: 0.35rem 0.75rem;
+            white-space: nowrap;
+        }
+
+        .class-badge .cb-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--primary);
+            flex-shrink: 0;
+        }
+
+
+        /* Notification compat styles kept for JS */
+        .dropdown-menu {
+            display: none !important;
+        }
+
+        .dropdown-content {
+            display: none !important;
+        }
+
+        .empty-msg {
+            display: none !important;
+        }
+
+        .text-btn {
+            display: none !important;
+        }
+
+        #notif-badge {
+            display: none !important;
+        }
+
+        #notif-toggle {
+            display: none !important;
+        }
+
+        #notif-dropdown {
+            display: none !important;
+        }
+
+        /* ── CSS Avatar Icon ── */
+        .css-avatar {
+            position: relative;
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        /* Head */
+        .css-avatar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        /* Shoulders */
+        .css-avatar::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 8px;
+            border-radius: 8px 8px 0 0;
+            background: currentColor;
+        }
+
+        /* Larger version for dropdown header */
+        .css-avatar-lg {
+            position: relative;
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            color: white;
+        }
+
+        .css-avatar-lg::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .css-avatar-lg::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 28px;
+            height: 14px;
+            border-radius: 14px 14px 0 0;
+            background: currentColor;
+        }
+
+
+        /* Theme toggle */
+        #theme-toggle {
+            font-size: 1rem;
+        }
+
+        /* ── PAGE CONTENT ── */
+        .dashboard-main {
+            padding: 1.75rem;
+            flex: 1;
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            box-sizing: border-box;
+        }
+
+        /* Welcome */
+        .welcome-section {
+            margin-bottom: 1.75rem;
+        }
+
+        .welcome-text {
+            font-family: var(--font-head);
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.2;
+        }
+
+        .welcome-sub {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* ── STAT ROW ── */
+        .stat-row {
+            display: grid;
+            grid-template-columns: 1fr 1.6fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.1rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            transition: border-color 0.2s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-accent);
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-family: var(--font-head);
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1;
+        }
+
+        .stat-value.primary {
+            color: var(--primary);
+        }
+
+        .stat-value.secondary {
+            color: var(--secondary);
+        }
+
+        .stat-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--primary);
+            background: var(--primary-dim);
+            padding: 2px 8px;
+            border-radius: 20px;
+            width: fit-content;
+        }
+
+        /* skeleton shimmer */
+        .skeleton-text {
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 4px;
+            color: transparent !important;
+            min-width: 48px;
+            min-height: 1em;
+            display: inline-block;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        /* ── 3-COLUMN GRID ── */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 260px 1fr 240px;
+            gap: 1.25rem;
+            align-items: start;
+        }
+
+        /* ── CARD BASE ── */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            transition: border-color 0.2s;
+        }
+
+        .card:hover {
+            border-color: var(--border-accent);
+        }
+
+        .card+.card {
+            margin-top: 0.75rem;
+        }
+
+        .card-title {
+            font-family: var(--font-head);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title-icon {
+            font-size: 0.9rem;
+        }
+
+        /* ── ARENA BUTTONS ── */
+        .arena-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .btn-arena {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.3rem;
+            padding: 1rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--bg-card2);
+            cursor: pointer;
+            transition: all 0.15s;
+            text-align: left;
+            color: var(--text);
+            font-family: var(--font-body);
+        }
+
+        .btn-arena:hover {
+            border-color: var(--border-accent);
+            background: rgba(255, 255, 255, 0.04);
+            transform: translateY(-1px);
+        }
+
+        .btn-arena .btn-icon {
+            font-size: 1.25rem;
+        }
+
+        .btn-arena .btn-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .btn-arena .btn-desc {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .btn-arena.featured {
+            border-color: rgba(110, 231, 183, 0.3);
+            background: var(--primary-dim);
+        }
+
+        .btn-arena.featured .btn-label {
+            color: var(--primary);
+        }
+
+        .btn-arena.featured:hover {
+            border-color: rgba(110, 231, 183, 0.5);
+            background: rgba(110, 231, 183, 0.15);
+        }
+
+        .btn-arena.purple {
+            border-color: rgba(129, 140, 248, 0.3);
+            background: var(--secondary-dim);
+        }
+
+        .btn-arena.purple .btn-label {
+            color: var(--secondary);
+        }
+
+        .btn-arena.purple:hover {
+            border-color: rgba(129, 140, 248, 0.5);
+        }
+
+        /* Daily Challenge */
+        .daily-challenge-card {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.10), rgba(245, 158, 11, 0.06));
+            border: 1px solid rgba(251, 191, 36, 0.30);
+            border-radius: var(--radius);
+            padding: 0.9rem 1.25rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .daily-challenge-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.12), transparent 70%);
+            border-radius: 50%;
+        }
+
+        .daily-challenge-card:hover {
+            border-color: rgba(251, 191, 36, 0.55);
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(245, 158, 11, 0.08));
+        }
+
+        .live-dot {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--accent-red);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .live-dot::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-red);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .auto-start-text {
+            font-size: 0.75rem;
+            color: var(--primary);
+            font-weight: 600;
+            margin-top: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Leaderboard */
+        .leaderboard-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .lb-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.55rem 0.65rem;
+            border-radius: var(--radius-sm);
+            background: var(--bg-card2);
+            border: 1px solid var(--border);
+            font-size: 0.8rem;
+        }
+
+        .lb-rank {
+            font-family: var(--font-head);
+            font-weight: 800;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .lb-rank.gold {
+            color: var(--accent-amber);
+        }
+
+        .lb-rank.silver {
+            color: #cbd5e1;
+        }
+
+        .lb-rank.bronze {
+            color: #a16207;
+        }
+
+        .lb-name {
+            flex: 1;
+            min-width: 0;
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .lb-xp {
+            font-family: var(--font-head);
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .loader-spinner {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 1rem auto;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .streak-counter {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.75rem;
+            background: rgba(251, 191, 36, 0.12);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            border-radius: 20px;
+            font-family: var(--font-head);
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--accent-amber);
+            margin-right: 0.5rem;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .streak-counter:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            background: #1e1e26;
+            color: #fff;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            white-space: nowrap;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--border-accent);
+            pointer-events: none;
+            animation: tooltip-fade 0.2s ease-out;
+        }
+
+        .streak-counter:hover::before {
+            content: '';
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 15px;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-bottom: 6px solid var(--border-accent);
+            z-index: 1001;
+        }
+
+        @keyframes tooltip-fade {
+            from {
+                opacity: 0;
+                transform: translateY(-5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .streak-icon {
+            font-size: 1rem;
+            animation: fire-pulse 1.5s infinite;
+        }
+
+        @keyframes fire-pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 0.8;
+            }
+        }
+
+        /* ── Badges ── */
+        .badge-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.4rem;
+            overflow: visible;
+        }
+
+        .badge-item {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.18rem;
+            padding: 0.3rem 0.1rem;
+            cursor: default;
+            transition: transform 0.18s ease;
+            overflow: visible;
+        }
+
+        .badge-item .badge-emoji {
+            font-size: 1.3rem;
+            line-height: 1;
+            transition: filter 0.2s, transform 0.2s;
+        }
+
+        .badge-item .badge-name {
+            font-size: 0.46rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        /* Locked — dimmed */
+        .badge-item.locked {
+            opacity: 0.38;
+        }
+
+        .badge-item.locked .badge-emoji {
+            filter: grayscale(1);
+        }
+
+        /* Unlocked — emoji pops with colour */
+        .badge-item:not(.locked) .badge-name {
+            color: #fbbf24;
+        }
+
+        /* Hover */
+        .badge-item:hover {
+            transform: scale(1.15);
+            z-index: 999;
+        }
+
+        /* Tooltip */
+        .badge-item::after {
+            content: attr(data-tip);
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: #000;
+            color: #fff;
+            font-size: 0.69rem;
+            font-weight: 500;
+            padding: 0.35rem 0.6rem;
+            border-radius: 6px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+            border: none;
+            z-index: 100;
+            width: max-content;
+            max-width: 160px;
+            white-space: normal;
+            text-align: center;
+            line-height: 1.35;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .badge-item:hover::after {
+            opacity: 1;
+        }
+
+        /* History */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 0.75rem;
+            background: var(--bg-card2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+        }
+
+        .history-result {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .result-win {
+            background: rgba(74, 222, 128, 0.15);
+            color: #4ade80;
+        }
+
+        .result-loss {
+            background: rgba(248, 113, 113, 0.15);
+            color: #f87171;
+        }
+
+        .history-detail {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .history-subject {
+            font-weight: 500;
+            color: var(--text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .history-meta {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .history-xp {
+            font-family: var(--font-head);
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        /* Learn Zone card */
+        .learn-zone-card {
+            background: linear-gradient(135deg, rgba(88, 101, 242, 0.12), rgba(88, 101, 242, 0.04));
+            border: 1px solid rgba(88, 101, 242, 0.3);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .learn-zone-card:hover {
+            border-color: rgba(88, 101, 242, 0.5);
+        }
+
+        .btn-full {
+            width: 100%;
+            padding: 0.7rem;
+            border-radius: var(--radius-sm);
+            border: none;
+            background: #5865F2;
+            color: white;
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 0.75rem;
+            transition: opacity 0.15s;
+        }
+
+        .btn-full:hover {
+            opacity: 0.9;
+        }
+
+        /* Coming Soon */
+        .coming-soon-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .soon-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 0.75rem;
+            background: var(--bg-card2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+        }
+
+        .soon-icon {
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .soon-label {
+            font-size: 0.8rem;
+            color: var(--text-soft);
+            font-weight: 500;
+        }
+
+        .soon-tag {
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            padding: 2px 7px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+
+        /* ═══════════════════════════════════════
+           MODALS — shared
+        ═══════════════════════════════════════ */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border-accent);
+            border-radius: 18px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-family: var(--font-head);
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-bottom: 1.25rem;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .close-btn:hover {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--accent-red);
+            border-color: var(--accent-red);
+        }
+
+        .modal-body {}
+
+        .room-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .room-inputs label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .room-inputs select,
+        .room-inputs input[type="text"],
+        .room-inputs input[type="password"] {
+            width: 100%;
+            padding: 0.7rem 0.9rem;
+            background: var(--bg-card2);
+            border: 1px solid var(--border-accent);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .room-inputs select:focus,
+        .room-inputs input:focus {
+            border-color: var(--primary);
+        }
+
+        .modal-btn {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: var(--radius-sm);
+            border: none;
+            background: var(--primary);
+            color: #0a0b0f;
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
+
+        .modal-btn:hover {
+            opacity: 0.9;
+        }
+
+        .modal-btn.secondary {
+            background: var(--secondary);
+        }
+
+        .modal-btn.alt {
+            background: var(--bg-card2);
+            color: var(--text);
+            border: 1px solid var(--border-accent);
+        }
+
+        .modal-btn.danger {
+            background: var(--accent-red);
+            color: white;
+        }
+
+        /* ═══════════════════════════════════════
+           PROFILE MODAL
+        ═══════════════════════════════════════ */
+        #profile-modal .modal-content {
+            max-width: 520px;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        #prof-modal-avatar-display {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            font-weight: bold;
+            border: 3px solid var(--border-accent);
+        }
+
+        #prof-username {
+            font-family: var(--font-head);
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        #prof-email {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .avatar-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            justify-content: center;
+            margin-top: 0.5rem;
+        }
+
+        .avatar-option {
+            width: 46px;
+            height: 46px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: all .2s;
+            border: 2px solid transparent;
+        }
+
+        .avatar-option.selected,
+        .avatar-option:hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .section-block {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .section-block label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 0.6rem;
+        }
+
+        /* ═══════════════════════════════════════
+           LOBBY, GAME, RESULT SCREENS
+        ═══════════════════════════════════════ */
+        #lobby-screen {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 2000;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        #game-screen {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 3000;
+            overflow-y: auto;
+            flex-direction: column;
+            padding: 1.5rem;
+        }
+
+        #result-screen {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 4000;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        /* Glass card alias for screens above */
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+        }
+
+        /* Game header bar */
+        .game-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 0.75rem 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .timer-circle {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--bg-card2);
+            border: 2px solid var(--border-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        /* Result screen */
+        .progress-container {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 3px;
+            transition: width 0.6s ease;
+        }
+
+        /* Solutions modal */
+        #solutions-modal {
+            z-index: 5000;
+        }
+
+        #solutions-modal .modal-content {
+            max-width: 680px;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #solutions-list {
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        /* ═══════════════════════════════════════
+           LEARN ZONE SCREEN
+        ═══════════════════════════════════════ */
+        #learn-zone-screen {
+            display: none;
+            padding: 1.75rem;
+            max-width: 1280px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* btn-action / btn-gradient aliases */
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.65rem 1.25rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-accent);
+            background: var(--bg-card2);
+            color: var(--text);
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-decoration: none;
+        }
+
+        .btn-action:hover {
+            border-color: var(--primary);
+        }
+
+        .btn-action.outline {
+            background: transparent;
+        }
+
+        .btn-gradient {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.7rem 1.25rem;
+            border-radius: var(--radius-sm);
+            border: none;
+            background: var(--primary);
+            color: #0a0b0f;
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
+
+        .btn-gradient:hover {
+            opacity: 0.9;
+        }
+
+        /* ── Notification modal kept for JS compat ── */
+        .nav-avatar,
+        .avatar-img {
+            display: none;
+        }
+
+        /* ── Misc JS-compat aliases ── */
+        .massive-buttons {
+            display: none;
+        }
+
+        /* hidden, replaced by arena-grid */
+        #stat-totalxp {
+            font-family: var(--font-head);
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .xp-text {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .level-container {
+            display: none;
+        }
+
+        /* sidebar handles this */
+        .progress-bar-bg {
+            display: none;
+        }
+
+        .progress-bar-bg .progress-fill {
+            display: none;
+        }
+
+        /* Soon tag alias */
+        .soon-tag {
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            padding: 2px 7px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .column-right {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            #dashboard-screen,
+            .spa-page {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* ── SPA Page System ── */
+        .spa-page {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .spa-page.active {
+            display: flex;
+        }
+
+        .page-back-btn {
+            background: none;
+            border: 1px solid var(--border-accent);
+            color: var(--text-muted);
+            padding: 0.3rem 0.8rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.15s;
+            margin-right: 0.75rem;
+        }
+
+        .page-back-btn:hover {
+            color: var(--text);
+            border-color: var(--primary);
+        }
+
+        /* Hero banner */
+        .page-hero {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            padding: 1.5rem 2rem;
+            border-radius: 16px;
+            margin-bottom: 1.5rem;
+        }
+
+        .page-hero-icon {
+            flex-shrink: 0;
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: rgba(168, 85, 247, 0.12);
+            border: 1px solid rgba(168, 85, 247, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page-hero-icon svg {
+            width: 28px;
+            height: 28px;
+            color: #a855f7;
+            stroke-width: 1.75;
+        }
+
+        .page-hero-title {
+            margin: 0 0 0.25rem;
+            font-size: 1.3rem;
+            font-weight: 800;
+            font-family: var(--font-head);
+        }
+
+        .page-hero-sub {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        /* Two-column layout */
+        .page-two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+        }
+
+        @media (max-width: 860px) {
+            .page-two-col {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Page card */
+        .page-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.5rem;
+        }
+
+        .page-card-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 1rem;
+        }
+
+        /* Form controls */
+        .page-form-group {
+            margin-bottom: 1rem;
+        }
+
+        .page-label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Native select: hidden but kept for JS compat */
+        .page-select {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+            width: 0;
+            height: 0;
+            border: 0;
+        }
+
+        .page-input {
+            width: 100%;
+            padding: 0.7rem 0.9rem;
+            background: var(--bg);
+            border: 1px solid var(--border-accent);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 0.875rem;
+            font-family: var(--font-body);
+            outline: none;
+            transition: border-color 0.15s;
+            box-sizing: border-box;
+        }
+
+        .page-input:focus {
+            border-color: var(--primary);
+        }
+
+        /* ── Custom Select (csel) ── */
+        .csel-wrap {
+            position: relative;
+            width: 100%;
+            user-select: none;
+        }
+
+        .csel-trigger {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.7rem 0.9rem;
+            background: var(--bg);
+            border: 1px solid var(--border-accent);
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+            color: var(--text);
+            transition: border-color 0.18s, background 0.18s;
+        }
+
+        .csel-wrap.open .csel-trigger,
+        .csel-trigger:hover {
+            border-color: rgba(168, 85, 247, 0.5);
+            background: rgba(168, 85, 247, 0.06);
+        }
+
+        .csel-val {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: var(--text);
+        }
+
+        .csel-val.placeholder {
+            color: var(--text-muted);
+        }
+
+        .csel-chevron {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            color: var(--text-muted);
+            transition: transform 0.2s;
+        }
+
+        .csel-wrap.open .csel-chevron {
+            transform: rotate(180deg);
+        }
+
+        .csel-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background: #131929;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 0.3rem;
+            z-index: 600;
+            max-height: 230px;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            animation: csel-drop 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .csel-wrap.open .csel-panel {
+            display: block;
+        }
+
+        @keyframes csel-drop {
+            from {
+                opacity: 0;
+                transform: translateY(-8px) scale(0.97);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .csel-option {
+            padding: 0.55rem 0.85rem;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            color: var(--text-soft);
+            cursor: pointer;
+            transition: background 0.1s, color 0.1s;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .csel-option:hover {
+            background: rgba(168, 85, 247, 0.1);
+            color: var(--text);
+        }
+
+        .csel-option.selected {
+            background: rgba(168, 85, 247, 0.15);
+            color: #c084fc;
+            font-weight: 600;
+        }
+
+        .csel-panel::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .csel-panel::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .csel-panel::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        .code-input {
+            text-transform: uppercase;
+            font-size: 1.3rem;
+            letter-spacing: 6px;
+            text-align: center;
+            font-family: monospace;
+        }
+
+        /* Start button */
+        .page-start-btn {
+            width: 100%;
+            padding: 0.85rem;
+            background: linear-gradient(135deg, var(--primary, #4ade80), #22d3ee);
+            color: #0a0a0f;
+            border: none;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+            margin-top: 0.5rem;
+        }
+
+        .page-start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(74, 222, 128, 0.3);
+        }
+
+        /* Mode toggle */
+        .mode-toggle-row {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .mode-toggle-btn {
+            flex: 1;
+            padding: 0.6rem 0.5rem;
+            background: var(--bg);
+            border: 1px solid var(--border-accent);
+            border-radius: 10px;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .mode-toggle-btn.active {
+            background: var(--primary-dim);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Room type grid */
+        .room-type-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .room-type-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 1rem 0.75rem;
+            background: var(--bg);
+            border: 1.5px solid var(--border-accent);
+            border-radius: 12px;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.18s;
+            font-size: 0.82rem;
+        }
+
+        .room-type-btn:hover {
+            border-color: var(--primary);
+            background: var(--primary-dim);
+        }
+
+        .room-type-btn.active {
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.16);
+            color: #fef3c7;
+            box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35) inset;
+        }
+
+        .room-type-sub {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.1rem;
+        }
+
+        /* Info list */
+        .page-info-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .page-info-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.83rem;
+            color: var(--text-muted);
+        }
+
+        .page-info-list li span {
+            font-size: 1rem;
+            flex-shrink: 0;
+            width: 1.4rem;
+        }
+
+        /* XP reward table */
+        .xp-reward-table {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .xp-row-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            padding: 0.4rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .xp-val {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* Page info box */
+        .page-info-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+        }
+
+        /* ── Profile Page Banner ── */
+        .profile-page-banner {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(74, 222, 128, 0.08));
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .ppb-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary, #6366f1), var(--primary, #4ade80));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: white;
+        }
+
+        .ppb-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .ppb-name {
+            margin: 0 0 0.25rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            font-family: var(--font-head);
+        }
+
+        .ppb-email {
+            margin: 0 0 0.6rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .ppb-badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .ppb-tag {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-muted);
+        }
+
+        .ppb-tag.gold {
+            background: rgba(251, 191, 36, 0.12);
+            border-color: rgba(251, 191, 36, 0.3);
+            color: #fbbf24;
+        }
+
+        .ppb-tag.fire {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.25);
+            color: #f87171;
+        }
+
+        .ppb-xp-block {
+            min-width: 180px;
+        }
+
+        .ppb-xp-num {
+            font-size: 1.5rem;
+            font-weight: 800;
+            font-family: var(--font-head);
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .ppb-xp-bar-bg {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 0.35rem;
+        }
+
+        .ppb-xp-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #22d3ee);
+            border-radius: 6px;
+            transition: width 0.8s ease;
+        }
+
+        .ppb-xp-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        /* Profile stats grid */
+        .profile-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 1100px) {
+            .profile-stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .profile-stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .pscard {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .pscard-icon {
+            font-size: 1.3rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .pscard-val {
+            font-size: 1.5rem;
+            font-weight: 800;
+            font-family: var(--font-head);
+            color: var(--text);
+        }
+
+        .pscard-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Badges in profile page */
+        .badge-grid-profile {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0.6rem;
+        }
+
+        @media (max-width: 900px) {
+            .badge-grid-profile {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* Settings */
+        .settings-row {
+            margin-bottom: 1.25rem;
+        }
+
+        .settings-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .settings-save-btn {
+            padding: 0.6rem 1rem;
+            background: linear-gradient(135deg, #6366f1, #9333ea);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.82rem;
+            white-space: nowrap;
+            transition: opacity 0.15s;
+        }
+
+        .settings-save-btn:hover {
+            opacity: 0.85;
+        }
+
+        .settings-msg {
+            font-size: 0.75rem;
+            margin-top: 0.4rem;
+            color: var(--text-muted);
+            min-height: 1rem;
+        }
+
+        /* XL CSS Avatar for profile page */
+        .css-avatar-xl {
+            position: relative;
+            width: 50px;
+            height: 50px;
+            color: white;
+            display: block;
+        }
+
+        .css-avatar-xl::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .css-avatar-xl::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 42px;
+            height: 20px;
+            border-radius: 21px 21px 0 0;
+            background: currentColor;
+        }
+
+        /* Separator in modals */
+
+        .modal-divider {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .modal-divider hr {
+            flex: 1;
+            border: none;
+            border-top: 1px solid var(--border);
+        }
+
+        .modal-divider span {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            white-space: nowrap;
+        }
+
+        /* Lobby players */
+        #lobby-players-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ── clickable-glow kept for JS compat ── */
+        .clickable-glow {}
+
+        .learn-zone-banner {}
+    </style>
+</head>
+
+<body class="dark-theme">
+    <div class="scanline"></div>
+
+    <!-- ══════════════════════════════════════════════
+         SIDEBAR
+    ══════════════════════════════════════════════ -->
+    <aside class="sidebar">
+        <h1 class="logo-text">Edu <span class="battle">Battle</span></h1>
+
+        <span class="nav-section-label">Main</span>
+        <a class="nav-item active" id="nav-dashboard" href="#" onclick="showPage('dashboard'); return false;">
+            <span class="nav-icon"><i data-lucide="layout-dashboard"></i></span> Dashboard
+        </a>
+        <button class="nav-item" id="nav-learnzone" onclick="openLearnZone()">
+            <span class="nav-icon"><i data-lucide="brain"></i></span> Learn Zone
+        </button>
+
+
+        <span class="nav-section-label" id="nav-label-arena">Battle Arena</span>
+        <button class="nav-item" id="nav-single" onclick="showPage('single-player')">
+            <span class="nav-icon"><i data-lucide="gamepad-2"></i></span> Single Player
+        </button>
+        <button class="nav-item" id="nav-create" onclick="showPage('create-join')">
+            <span class="nav-icon"><i data-lucide="swords"></i></span> Multiplayer
+        </button>
+        <button class="nav-item" id="nav-quick" onclick="showPage('quick-room')">
+            <span class="nav-icon"><i data-lucide="zap"></i></span> Quick Room
+        </button>
+
+        <span class="nav-section-label" id="nav-label-records">Records</span>
+        <button class="nav-item" id="nav-history" onclick="showPage('battle-history')">
+            <span class="nav-icon"><i data-lucide="scroll-text"></i></span> Battle History
+        </button>
+
+        <span class="nav-section-label" id="nav-label-community">Community</span>
+        <button class="nav-item" id="nav-connect" onclick="showPage('connect')">
+            <span class="nav-icon"><i data-lucide="users"></i></span> Connect
+        </button>
+
+        <div class="sidebar-footer">
+            <!-- XP Progress -->
+            <div class="sidebar-xp">
+                <div class="xp-row">
+                    <span class="level-badge" id="level-display">Lvl 1</span>
+                    <span class="xp-nums" id="xp-display">0 / 100 XP</span>
+                </div>
+                <div class="xp-bar-bg">
+                    <div class="xp-bar-fill" id="xp-progress" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Profile pill → navigates to profile page -->
+            <button class="profile-pill" id="sidebar-profile-btn" type="button" onclick="showPage('profile')"
+                aria-label="Open profile">
+                <div class="avatar-circle" id="sidebar-avatar-circle">👨‍🚀</div>
+                <div class="profile-info">
+                    <div class="profile-name" id="sidebar-username">Loading...</div>
+                    <div class="profile-sub">View profile</div>
+                </div>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ══════════════════════════════════════════════
+         DASHBOARD SCREEN
+    ══════════════════════════════════════════════ -->
+    <div id="dashboard-screen" style="display: none;">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <div class="welcome-section" style="margin:0;">
+                    <h2 id="welcome-msg" class="welcome-text" style="font-size:1rem; margin:0;">Welcome back...</h2>
+                    <p class="welcome-sub" id="welcome-sub-msg" style="margin:0; font-size:0.72rem;">Ready for today's
+                        battle?</p>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <!-- Streak pill -->
+                <div class="streak-counter" id="visual-streak-banner" style="display:none;"
+                    data-tooltip="Your daily login streak. Keep it going for XP boosts!">
+                    <span class="streak-icon">🔥</span>
+                    <span id="vsb-streak-num">0</span> Days
+                    <span id="visual-streak-multiplier" style="display:none;">1.0</span>
+                </div>
+
+                <!-- Read-only class badge -->
+                <div class="class-badge" id="class-badge-display">
+                    <span class="cb-dot"></span>
+                    <span id="class-badge-text">Loading class...</span>
+                </div>
+
+                <!-- Hidden class select for JS compat (not shown) -->
+                <select id="user-class-select" style="display:none;">
+<option value="" disabled selected>Select Grade</option>
+                    <option value="Nursery">Nursery</option>
+                    <option value="LKG">LKG</option>
+                    <option value="UKG">UKG</option>
+                    <option value="Class 1">Class 1</option>
+                    <option value="Class 2">Class 2</option>
+                    <option value="Class 3">Class 3</option>
+                    <option value="Class 4">Class 4</option>
+                    <option value="Class 5">Class 5</option>
+                    <option value="Class 6">Class 6</option>
+                    <option value="Class 7">Class 7</option>
+                    <option value="Class 8">Class 8</option>
+                    <option value="Class 9">Class 9</option>
+                    <option value="Class 10">Class 10</option>
+                    <option value="Class 11 Science">Class 11 Science</option>
+                    <option value="Class 11 Commerce">Class 11 Commerce</option>
+                    <option value="Class 11 Humanities">Class 11 Humanities</option>
+                    <option value="Class 12 Science">Class 12 Science</option>
+                    <option value="Class 12 Commerce">Class 12 Commerce</option>
+                    <option value="Class 12 Humanities">Class 12 Humanities</option>
+                    <option value="BTech CSE">BTech CSE</option>
+                </select>
+                <div class="saving-indicator" id="class-saving-loader" style="display:none;"></div>
+
+                <!-- Hidden notifications for JS compat -->
+                <button id="notif-toggle" style="display:none;"></button>
+                <div id="notif-dropdown" style="display:none;">
+                    <div id="notif-list">
+                        <p class="empty-msg">No new notifications</p>
+                    </div>
+                </div>
+                <span id="notif-badge" style="display:none;">0</span>
+
+                <!-- Profile Button + Dropdown -->
+                <div class="dropdown-wrapper" id="profile-dropdown-wrapper">
+                    <button class="icon-btn" id="profile-nav-btn" title="Profile" aria-label="Open profile menu">
+                        <span class="css-avatar"></span>
+                    </button>
+                    <div class="profile-dropdown" id="profile-nav-dropdown">
+                        <div class="pd-info">
+                            <div class="pd-avatar" id="pd-avatar-icon">
+                                <span class="css-avatar-lg"></span>
+                            </div>
+                            <div class="pd-details">
+                                <div class="pd-name" id="pd-name">—</div>
+                                <div class="pd-username" id="pd-username">@—</div>
+                                <div class="pd-class-tag" id="pd-class">—</div>
+                                <div class="pd-status-row">
+                                    <span class="pd-status-dot"></span>
+                                    Online
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pd-actions">
+                            <button class="pd-btn" onclick="showPage('profile'); closeProfileNavDropdown();">
+                                <span class="pd-btn-icon">👤</span>
+                                View Profile
+                            </button>
+                            <button class="pd-btn" onclick="openProfileModal(); closeProfileNavDropdown();">
+                                <span class="pd-btn-icon">✏️</span>
+                                Edit Profile
+                            </button>
+                            <div class="pd-divider"></div>
+                            <button class="pd-btn danger" onclick="logout()">
+                                <span class="pd-btn-icon">🚪</span>
+                                Log Out
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hidden nav-avatar for JS compat -->
+                <div style="display:none;">
+                    <img src="default-avatar.png" alt="Avatar" id="nav-avatar" class="avatar-img">
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="dashboard-main">
+
+            <!-- ── Daily Challenge Banner (top, amber, hidden after completion) ── -->
+            <div id="daily-banner" class="daily-challenge-card clickable-glow" onclick="startDailyChallenge()"
+                style="display:none; margin-bottom:1rem;">
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                    <span
+                        style="display:flex; align-items:center; gap:0.5rem; font-weight:700; font-size:0.9rem; color:#fbbf24;">
+                        <i data-lucide="calendar-days" style="width:15px;height:15px;"></i>
+                        Daily Challenge
+                    </span>
+                    <span class="live-dot" style="color:#f59e0b;">Live</span>
+                </div>
+                <p style="font-size:0.78rem; color:rgba(251,191,36,0.75); margin:0.3rem 0 0;">Randomized test across
+                    your grade's subjects. A new challenge every day.</p>
+                <div class="auto-start-text" style="color:#f59e0b; margin-top:0.4rem;">→ Click to auto-start</div>
+            </div>
+
+            <!-- ── Stat Row ── -->
+            <div class="stat-row">
+
+                <!-- Card 1: XP + Level merged -->
+                <div class="stat-card" style="cursor:default;">
+                    <div style="display:flex; align-items:flex-start; justify-content:space-between;">
+                        <span class="stat-label">Total XP</span>
+                        <span id="stat-level-badge"
+                            style="font-size:0.68rem; font-weight:700; background:rgba(244,114,182,0.12); color:#f472b6; border:1px solid rgba(244,114,182,0.25); border-radius:20px; padding:2px 9px; white-space:nowrap;">Lv.
+                            -</span>
+                    </div>
+                    <span class="stat-value primary skeleton-text" id="stat-totalxp" style="color:#a855f7;">-</span>
+                    <div style="margin-top:0.35rem;">
+                        <div style="height:5px; background:rgba(255,255,255,0.07); border-radius:4px; overflow:hidden;">
+                            <div id="stat-level-bar"
+                                style="height:100%; background:linear-gradient(90deg,#a855f7,#ec4899); border-radius:4px; width:0%; transition:width 0.6s cubic-bezier(.4,0,.2,1);">
+                            </div>
+                        </div>
+                        <div id="stat-level-next"
+                            style="font-size:0.65rem; color:var(--text-muted); margin-top:0.25rem;">— XP to next level
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Quizzes Played — always-visible subcategories -->
+                <div class="stat-card" style="cursor:default;">
+                    <div style="display:flex; align-items:center; justify-content:space-between;">
+                        <span class="stat-label">Quizzes Played</span>
+                    </div>
+                    <span class="stat-value skeleton-text" id="stat-matches">-</span>
+
+                    <!-- Always-visible breakdown with mini bars -->
+                    <div id="quizzes-breakdown"
+                        style="margin-top:0.5rem; border-top:1px solid rgba(255,255,255,0.06); padding-top:0.6rem; display:flex; flex-direction:column; gap:0.45rem;">
+
+                        <div class="qb-row">
+                            <span class="qb-dot" style="background:#818cf8;"></span>
+                            <span class="qb-lbl">Solo &amp; Mixed</span>
+                            <span class="qb-val" id="stat-solo-count">-</span>
+                            <div class="qb-bar-bg">
+                                <div class="qb-bar" id="bar-solo" style="background:#818cf8;"></div>
+                            </div>
+                        </div>
+
+                        <div class="qb-row">
+                            <span class="qb-dot" style="background:#f87171;"></span>
+                            <span class="qb-lbl">Multiplayer</span>
+                            <span class="qb-val" id="stat-mp-count">-</span>
+                            <div class="qb-bar-bg">
+                                <div class="qb-bar" id="bar-mp" style="background:#f87171;"></div>
+                            </div>
+                        </div>
+
+                        <div class="qb-row">
+                            <span class="qb-dot" style="background:#fbbf24;"></span>
+                            <span class="qb-lbl">Daily</span>
+                            <span class="qb-val" id="stat-daily-count">-</span>
+                            <div class="qb-bar-bg">
+                                <div class="qb-bar" id="bar-daily" style="background:#fbbf24;"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Card 3: Win Rate (competitive) -->
+                <div class="stat-card" id="stat-card-winrate" style="cursor:default;" title="Win rate from multiplayer matches only">
+                    <span class="stat-label">Win Rate <span
+                            style="font-size:0.6rem;color:var(--text-muted);">(Competitive)</span></span>
+                    <span class="stat-value secondary skeleton-text" id="stat-winrate" style="color:#22d3ee;">-</span>
+                    <div style="display:flex; align-items:center; gap:0.6rem; margin-top:0.2rem;">
+                        <span style="display:flex;align-items:center;gap:0.3rem;">
+                            <span
+                                style="width:7px;height:7px;border-radius:50%;background:#4ade80;display:inline-block;flex-shrink:0;"></span>
+                            <span style="font-size:0.72rem;color:#4ade80;font-weight:700;"><span id="stat-wins">-</span>
+                                W</span>
+                        </span>
+                        <span style="font-size:0.65rem;color:var(--text-muted);">·</span>
+                        <span style="display:flex;align-items:center;gap:0.3rem;">
+                            <span
+                                style="width:7px;height:7px;border-radius:50%;background:#f87171;display:inline-block;flex-shrink:0;"></span>
+                            <span style="font-size:0.72rem;color:#f87171;font-weight:700;"><span
+                                    id="stat-losses">-</span> L</span>
+                        </span>
+                    </div>
+                </div>
+
+            </div><!-- end .stat-row -->
+
+            <style>
+                .qb-row {
+                    display: flex;
+                    align-items: center;
+                    gap: 0.45rem;
+                }
+
+                .qb-dot {
+                    width: 7px;
+                    height: 7px;
+                    border-radius: 50%;
+                    flex-shrink: 0;
+                }
+
+                .qb-lbl {
+                    font-size: 0.71rem;
+                    color: var(--text-muted);
+                    width: 74px;
+                    flex-shrink: 0;
+                }
+
+                .qb-val {
+                    font-size: 0.72rem;
+                    font-weight: 700;
+                    color: var(--text);
+                    width: 20px;
+                    text-align: right;
+                    flex-shrink: 0;
+                }
+
+                .qb-bar-bg {
+                    flex: 1;
+                    height: 4px;
+                    background: rgba(255, 255, 255, 0.06);
+                    border-radius: 4px;
+                    overflow: hidden;
+                }
+
+                .qb-bar {
+                    height: 100%;
+                    width: 0%;
+                    border-radius: 4px;
+                    transition: width 0.7s cubic-bezier(.4, 0, .2, 1);
+                }
+            </style>
+
+            <!-- ── Dashboard Main Grid ── -->
+
+            <!-- ROW 1: Leaderboard | Arena Buttons | Badges (equal height) -->
+            <div
+                style="display:grid; grid-template-columns:1fr 220px 1fr; gap:1rem; align-items:stretch; margin-bottom:1rem;">
+
+                <!-- LEFT: Live Leaderboard -->
+                <div class="card" style="display:flex; flex-direction:column; min-height:180px; max-height:280px;">
+                    <div class="card-title" style="margin-bottom:0.75rem;" id="leaderboard-title">
+                        <i data-lucide="trophy"
+                            style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:5px;"></i>
+                        Live Leaderboard
+                    </div>
+                    <div id="leaderboard-loader" class="loader-spinner"></div>
+                    <div id="leaderboard-list" class="leaderboard-list" style="display:none; flex:1; overflow-y:auto;">
+                    </div>
+                    <p id="leaderboard-empty"
+                        style="display:none; text-align:left; color:var(--text-muted); font-size:0.8rem; padding:0.5rem 0;">
+                        No players yet</p>
+                </div>
+
+                <!-- CENTRE: 4 Stacked Arena Buttons -->
+                <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                    <div
+                        style="font-size:0.68rem; text-transform:uppercase; letter-spacing:1px; color:var(--text-muted); font-weight:600; text-align:center; margin-bottom:0.2rem;">
+                        Click to Enter Arena</div>
+                    <button class="btn-arena-stack" id="btn-arena-single" style="flex:1;" onclick="openModal('singleplayer-modal','single')">
+                        <i data-lucide="gamepad-2" style="width:16px;height:16px;flex-shrink:0;"></i>
+                        <span>Single Player</span>
+                    </button>
+                    <button class="btn-arena-stack" id="btn-arena-quick" style="flex:1;" onclick="openModal('quick-match-modal')">
+                        <i data-lucide="zap" style="width:16px;height:16px;flex-shrink:0;"></i>
+                        <span>Quick Room</span>
+                    </button>
+                    <button class="btn-arena-stack" id="btn-arena-mixed" style="flex:1;" onclick="openModal('singleplayer-modal','study')">
+                        <i data-lucide="book-open" style="width:16px;height:16px;flex-shrink:0;"></i>
+                        <span>Mixed Subjects</span>
+                    </button>
+                    <button class="btn-arena-stack accent" id="btn-arena-multi" style="flex:1;" onclick="openModal('multiplayer-modal')">
+                        <i data-lucide="swords" style="width:16px;height:16px;flex-shrink:0;"></i>
+                        <span>Multiplayer</span>
+                    </button>
+                    <!-- Hidden buttons kept for JS compatibility -->
+                    <div class="massive-buttons">
+                        <button class="btn-action primary" onclick="openModal('singleplayer-modal','single')">🎮 Single
+                            Player</button>
+                        <button class="btn-action primary" onclick="openModal('quick-match-modal')">⚡ Quick
+                            Room</button>
+                        <button class="btn-action secondary" onclick="openModal('singleplayer-modal','study')">📚 Mixed Subjects
+                            Mode</button>
+                        <button class="btn-action alt" onclick="openModal('multiplayer-modal')">➕ Multiplayer
+                            Room</button>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Earned Badges -->
+                <div class="card"
+                    style="display:flex; flex-direction:column; min-height:180px; max-height:280px; overflow:visible;">
+                    <div class="card-title" style="margin-bottom:0.75rem;">
+                        <i data-lucide="medal"
+                            style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:5px;"></i>
+                        Earned Badges
+                    </div>
+                    <div class="badge-grid" id="display-badges">
+                        <!-- Profile Created badge — always unlocked -->
+                        <div class="badge-item" id="badge-Profile Created"
+                            data-tip="Profile created! Welcome to EduBattle">
+                            <span class="badge-emoji">🌟</span><span class="badge-name">Member</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-Starter Badge" data-tip="Play your first quiz">
+                            <span class="badge-emoji">⚔️</span><span class="badge-name">Starter</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-Learner" data-tip="Reach 50 XP">
+                            <span class="badge-emoji">🎓</span><span class="badge-name">Learner</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-Warrior" data-tip="Win 5 competitive matches">
+                            <span class="badge-emoji">🦁</span><span class="badge-name">Warrior</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-Champion" data-tip="Win 10 competitive matches">
+                            <span class="badge-emoji">🏆</span><span class="badge-name">Champion</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-Elite" data-tip="Reach 2000 XP">
+                            <div class="badge-emoji">💎</div>
+                            <div class="badge-name">Elite</div>
+                        </div>
+                        <div class="badge-item locked" id="badge-Little Scholar" data-tip="Complete 10 Class 8 MCQs">
+                            <div class="badge-emoji">🎓</div>
+                            <div class="badge-name">Little Scholar</div>
+                        </div>
+                        <div class="badge-item locked" id="badge-Math Wizard" data-tip="Get 3 correct in Mathematics">
+                            <div class="badge-emoji">🔢</div>
+                            <div class="badge-name">Math Wizard</div>
+                        </div>
+                        <div class="badge-item locked" id="badge-Super Reader" data-tip="Get 3 correct in English">
+                            <div class="badge-emoji">📖</div>
+                            <div class="badge-name">Super Reader</div>
+                        </div>
+                        <div class="badge-item locked" id="badge-Curious Explorer" data-tip="Get 3 correct in EVS/Science">
+                            <div class="badge-emoji">🌍</div>
+                            <div class="badge-name">Explorer</div>
+                        </div>
+                        <div class="badge-item locked" id="badge-First Blood" data-tip="Win your first multiplayer battle">
+                            <div class="badge-emoji">⚔️</div>
+                            <div class="badge-name">First Blood</div>
+                        </div>
+                        <div class="badge-item locked" id="badge-Top Gun" data-tip="Reach Rank 1 on your Class Leaderboard">
+                            <div class="badge-emoji">🦅</div>
+                            <div class="badge-name">Top Gun</div>
+                        </div>
+                        <div class="badge-item locked" id="badge-Master" data-tip="Reach 500 XP">
+                            <span class="badge-emoji">👑</span><span class="badge-name">Master</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-Consistent" data-tip="Maintain a 3-day login streak">
+                            <span class="badge-emoji">🔥</span><span class="badge-name">Consistent</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-Grinder" data-tip="Play 20 quizzes total">
+                            <span class="badge-emoji">⚙️</span><span class="badge-name">Grinder</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-Streak King" data-tip="Maintain a 7-day login streak">
+                            <span class="badge-emoji">👑</span><span class="badge-name">Streak King</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-Speedster"
+                            data-tip="Answer 10 questions under 5s each">
+                            <span class="badge-emoji">⚡</span><span class="badge-name">Speedster</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-Legend" data-tip="Win 50 competitive matches">
+                            <span class="badge-emoji">🎖️</span><span class="badge-name">Legend</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-Speed Master" data-tip="Answer 80%+ questions fast">
+                            <span class="badge-emoji">🚀</span><span class="badge-name">Speed Master</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-Daily Warrior" data-tip="Complete a daily challenge">
+                            <span class="badge-emoji">📅</span><span class="badge-name">Daily</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-Study Beast" data-tip="Play 5 Mixed Subjects sessions">
+                            <span class="badge-emoji">📚</span><span class="badge-name">Study Beast</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-PvP Champion" data-tip="Win a PvP match">
+                            <span class="badge-emoji">🥊</span><span class="badge-name">PvP Champ</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-Win Streak Master"
+                            data-tip="Win 3 competitive matches in a row">
+                            <span class="badge-emoji">🔥</span><span class="badge-name">Win Streak</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-Perfect Score"
+                            data-tip="Get 100% correct in any match">
+                            <span class="badge-emoji">💯</span><span class="badge-name">Perfect</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-Quick Room King" data-tip="Win a 6-player Quick Room">
+                            <span class="badge-emoji">👑</span><span class="badge-name">Room King</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-Consistency Legend"
+                            data-tip="Maintain a 14-day login streak">
+                            <span class="badge-emoji">🌠</span><span class="badge-name">Legend</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-Little Scholar" data-tip="Reach 100 XP (Class 1-5)">
+                            <span class="badge-emoji">🎒</span><span class="badge-name">Little Scholar</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-Math Wizard" data-tip="Excel in Math (Class 1-5)">
+                            <span class="badge-emoji">🧮</span><span class="badge-name">Math Wizard</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-Super Reader" data-tip="Excel in English (Class 1-5)">
+                            <span class="badge-emoji">📖</span><span class="badge-name">Super Reader</span>
+                        </div>
+                        <div class="badge-item locked" id="badge-Curious Explorer" data-tip="Excel in Science/EVS (Class 1-5)">
+                            <span class="badge-emoji">🔍</span><span class="badge-name">Explorer</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- end row 1 -->
+
+            <!-- (Daily Challenge moved to top banner) -->
+            <style>
+                .btn-arena-stack {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 0.6rem;
+                    width: 100%;
+                    padding: 0.5rem 0.85rem;
+                    border-radius: var(--radius-sm);
+                    border: 1px solid var(--border);
+                    background: var(--bg-card2);
+                    color: var(--text);
+                    font-size: 0.85rem;
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: all 0.18s ease;
+                    font-family: var(--font-body);
+                    min-height: 0;
+                }
+
+                .btn-arena-stack:hover {
+                    border-color: var(--primary);
+                    background: var(--primary-dim);
+                    color: #fff;
+                    transform: translateY(-1px);
+                }
+
+                .btn-arena-stack.accent {
+                    /* same as other buttons at rest — no pre-fill */
+                }
+
+                .btn-arena-stack.accent:hover {
+                    background: rgba(168, 85, 247, 0.18);
+                    border-color: #a855f7;
+                    color: #e9d5ff;
+                }
+            </style>
+
+        </main>
+    </div>
+    <!-- END DASHBOARD SCREEN -->
+
+
+
+
+    <!-- ══════════════════════════════════════════════
+         SINGLE PLAYER PAGE
+    ══════════════════════════════════════════════ -->
+    <div id="page-single-player" class="spa-page" style="display:none;">
+        <header class="topbar">
+            <div class="topbar-left">
+                <h2 style="margin:0; font-size:1rem; font-weight:700; display:flex; align-items:center; gap:0.5rem;"><i
+                        data-lucide="gamepad-2" style="width:18px;height:18px;"></i> Single Player</h2>
+            </div>
+        </header>
+        <main class="dashboard-main">
+            <div class="page-hero"
+                style="background:linear-gradient(135deg,rgba(99,102,241,0.15),rgba(74,222,128,0.08)); border:1px solid rgba(99,102,241,0.2);">
+                <div class="page-hero-icon"><i data-lucide="gamepad-2"></i></div>
+                <div>
+                    <h2 class="page-hero-title">Solo Practice Arena</h2>
+                    <p class="page-hero-sub">Practice at your own pace. Pick subject, difficulty and question count —
+                        then battle.</p>
+                </div>
+            </div>
+
+            <div class="page-two-col">
+                <!-- Setup Card -->
+                <div class="page-card">
+                    <div class="page-card-title">⚙️ Quiz Setup</div>
+                    <div class="page-form-group">
+                        <label class="page-label">Mode</label>
+                        <div class="mode-toggle-row">
+                            <button class="mode-toggle-btn active" id="sp-mode-single" onclick="setSPMode('single')">
+                                🎯 Single Subject
+                            </button>
+                            <button class="mode-toggle-btn" id="sp-mode-study" onclick="setSPMode('study')">
+                                📚 Mixed Subjects
+                            </button>
+                        </div>
+                    </div>
+                    <div class="page-form-group" id="sp-subject-row">
+                        <label class="page-label">Subject</label>
+                        <select id="sp-page-subject" class="page-select">
+                            <option value="" disabled selected>— Select —</option>
+                        </select>
+                    </div>
+
+                    <!-- Difficulty — SVG icon buttons -->
+                    <div class="page-form-group">
+                        <label class="page-label">Difficulty</label>
+                        <input type="hidden" id="sp-page-difficulty" value="">
+                        <div style="display:flex; gap:0.5rem; margin-top:0.4rem;" id="sp-page-diff-btns">
+                            <button type="button" onclick="spPageSelectDiff('Easy')" data-val="Easy"
+                                style="flex:1; display:flex; flex-direction:column; align-items:center; gap:0.25rem; padding:0.6rem 0.4rem; border-radius:10px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-family:var(--font-body); transition:all 0.15s;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.25C17.25 22.15 21 17.25 21 12V7z"/>
+                                </svg>
+                                <span style="font-size:0.75rem; font-weight:600;">Easy</span>
+                                <span style="font-size:0.6rem; color:var(--text-muted);">+5 XP</span>
+                            </button>
+                            <button type="button" onclick="spPageSelectDiff('Medium')" data-val="Medium"
+                                style="flex:1; display:flex; flex-direction:column; align-items:center; gap:0.25rem; padding:0.6rem 0.4rem; border-radius:10px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-family:var(--font-body); transition:all 0.15s;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+                                    <line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/>
+                                    <line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/>
+                                </svg>
+                                <span style="font-size:0.75rem; font-weight:600;">Medium</span>
+                                <span style="font-size:0.6rem; color:var(--text-muted);">+10 XP</span>
+                            </button>
+                            <button type="button" onclick="spPageSelectDiff('Hard')" data-val="Hard"
+                                style="flex:1; display:flex; flex-direction:column; align-items:center; gap:0.25rem; padding:0.6rem 0.4rem; border-radius:10px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-family:var(--font-body); transition:all 0.15s;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M8.5 14.5A4.5 4.5 0 0 0 17 12c0-2-.5-3.5-1.5-5 0 1.5-1 2.5-2 3-1-2-1.5-4-1-6C9 5.5 7 8 7 11c0 .9.17 1.76.5 2.5z"/>
+                                    <path d="M12 20a6 6 0 0 0 0-12c.5 2-.5 4-2 5a3 3 0 0 0 2 7z"/>
+                                </svg>
+                                <span style="font-size:0.75rem; font-weight:600;">Hard</span>
+                                <span style="font-size:0.6rem; color:var(--text-muted);">+20 XP</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Number of Questions — pill grid -->
+                    <div class="page-form-group">
+                        <label class="page-label">Number of Questions</label>
+                        <input type="hidden" id="sp-page-num-q" value="">
+                        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:0.4rem; margin-top:0.4rem;" id="sp-page-numq-btns">
+                            <button type="button" onclick="spPageSelectNumQ(5)"  data-val="5"  style="padding:0.4rem 0; border-radius:8px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-size:0.78rem; font-weight:600; font-family:var(--font-body); transition:all 0.15s;">5</button>
+                            <button type="button" onclick="spPageSelectNumQ(10)" data-val="10" style="padding:0.4rem 0; border-radius:8px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-size:0.78rem; font-weight:600; font-family:var(--font-body); transition:all 0.15s;">10</button>
+                            <button type="button" onclick="spPageSelectNumQ(15)" data-val="15" style="padding:0.4rem 0; border-radius:8px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-size:0.78rem; font-weight:600; font-family:var(--font-body); transition:all 0.15s;">15</button>
+                            <button type="button" onclick="spPageSelectNumQ(20)" data-val="20" style="padding:0.4rem 0; border-radius:8px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-size:0.78rem; font-weight:600; font-family:var(--font-body); transition:all 0.15s;">20</button>
+                            <button type="button" onclick="spPageSelectNumQ(25)" data-val="25" style="padding:0.4rem 0; border-radius:8px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-size:0.78rem; font-weight:600; font-family:var(--font-body); transition:all 0.15s;">25</button>
+                            <button type="button" onclick="spPageSelectNumQ(30)" data-val="30" style="padding:0.4rem 0; border-radius:8px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-size:0.78rem; font-weight:600; font-family:var(--font-body); transition:all 0.15s;">30</button>
+                            <button type="button" onclick="spPageSelectNumQ(40)" data-val="40" style="padding:0.4rem 0; border-radius:8px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-size:0.78rem; font-weight:600; font-family:var(--font-body); transition:all 0.15s;">40</button>
+                            <button type="button" onclick="spPageSelectNumQ(50)" data-val="50" style="padding:0.4rem 0; border-radius:8px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-size:0.78rem; font-weight:600; font-family:var(--font-body); transition:all 0.15s;">50</button>
+                        </div>
+                    </div>
+
+                    <p id="sp-page-error" style="color:#f87171; font-size:0.78rem; margin-top:0.25rem; display:none;"></p>
+                    <input type="hidden" id="sp-page-mode" value="single">
+                    <button class="page-start-btn" onclick="startPageQuiz()">🚀 Start Quiz</button>
+
+                </div>
+
+                <!-- Info Card -->
+                <div style="display:flex; flex-direction:column; gap:1rem;">
+                    <div class="page-card">
+                        <div class="page-card-title">📋 How it works</div>
+                        <ul class="page-info-list">
+                            <li><span>⏱️</span> 30 seconds per question</li>
+                            <li><span>🎯</span> Answer quickly for bonus XP</li>
+                            <li><span>🔥</span> Complete daily to grow your streak</li>
+                            <li><span>📈</span> XP earned boosts your level</li>
+                            <li><span>🏅</span> Unlock badges by hitting milestones</li>
+                        </ul>
+                    </div>
+                    <div class="page-card">
+                        <div class="page-card-title">💡 XP Rewards</div>
+                        <div class="xp-reward-table">
+                            <div class="xp-row-item"><span>Easy correct</span><span class="xp-val">+5 XP</span></div>
+                            <div class="xp-row-item"><span>Medium correct</span><span class="xp-val">+10 XP</span></div>
+                            <div class="xp-row-item"><span>Hard correct</span><span class="xp-val">+20 XP</span></div>
+                            <div class="xp-row-item"><span>Speed bonus (&lt;5s)</span><span class="xp-val">+2 XP</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Solo Match History -->
+            <div class="page-card" style="margin-top:1.5rem;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
+                    <div class="page-card-title" style="margin:0;">📜 Recent Solo Matches</div>
+                    <button onclick="renderFilteredHistory('sp-history-body',['single','study'])"
+                        style="background:none; border:1px solid var(--border-accent); color:var(--text-muted); padding:0.3rem 0.65rem; border-radius:8px; cursor:pointer; font-size:0.75rem; font-family:var(--font-body);">&#8635;
+                        Refresh</button>
+                </div>
+                <div id="sp-history-body">
+                    <p style="text-align:center; color:var(--text-muted); padding:1.5rem 0;">Loading...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+
+    <!-- ══════════════════════════════════════════════
+         CREATE / JOIN PAGE
+    ══════════════════════════════════════════════ -->
+    <div id="page-create-join" class="spa-page" style="display:none;">
+        <header class="topbar">
+            <div class="topbar-left">
+                <h2 style="margin:0; font-size:1rem; font-weight:700; display:flex; align-items:center; gap:0.5rem;"><i
+                        data-lucide="swords" style="width:18px;height:18px;"></i> Multiplayer Arena</h2>
+            </div>
+        </header>
+        <main class="dashboard-main">
+            <div class="page-hero"
+                style="background:linear-gradient(135deg,rgba(239,68,68,0.12),rgba(251,191,36,0.08)); border:1px solid rgba(239,68,68,0.2);">
+                <div class="page-hero-icon"><i data-lucide="swords"></i></div>
+                <div>
+                    <h2 class="page-hero-title">Multiplayer Battle Room</h2>
+                    <p class="page-hero-sub">Create a private room and battle friends, or join an existing room with a
+                        code.</p>
+                </div>
+            </div>
+
+            <div class="page-two-col">
+                <!-- Create Room -->
+                <div class="page-card">
+                    <div class="page-card-title">➕ Create a Room</div>
+                    <div class="page-form-group">
+                        <label class="page-label">Subject</label>
+                        <select id="mp-setup-subject" class="page-select"></select>
+                    </div>
+                    <div class="page-form-group">
+                        <label class="page-label">Room Type</label>
+                        <div class="room-type-grid">
+                            <button class="room-type-btn" id="room-type-pvp" onclick="selectCreateRoomMode('pvp')">
+                                <span style="font-size:1.5rem;">🥊</span>
+                                <strong>PvP Duel</strong>
+                                <span class="room-type-sub">1 vs 1 · Max 2 players</span>
+                            </button>
+                            <button class="room-type-btn" id="room-type-normal" onclick="selectCreateRoomMode('normal')">
+                                <span style="font-size:1.5rem;">🏟️</span>
+                                <strong>Large Room</strong>
+                                <span class="room-type-sub">Up to 10 players</span>
+                            </button>
+                        </div>
+                        <button class="page-start-btn"
+                            style="margin-top:0.9rem; background:linear-gradient(135deg,#f59e0b,#ef4444);"
+                            id="start-room-btn" onclick="startSelectedRoom()" disabled>🚀 Start Room</button>
+                    </div>
+                </div>
+
+                <!-- Join Room -->
+                <div class="page-card">
+                    <div class="page-card-title">🔑 Join via Code</div>
+                    <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1.25rem;">Get the room code from
+                        your friend and enter it below.</p>
+                    <div class="page-form-group">
+                        <label class="page-label">Room Code</label>
+                        <input type="text" id="join-room-code" class="page-input code-input" placeholder="ABC123"
+                            maxlength="6">
+                    </div>
+                    <button class="page-start-btn" style="background:linear-gradient(135deg,#f59e0b,#ef4444);"
+                        onclick="joinRoomFromInput()">🔑 Join Arena</button>
+
+                    <div class="page-info-box" style="margin-top:1.25rem;">
+                        <div class="page-card-title" style="font-size:0.8rem; margin-bottom:0.6rem;">📋 Room Rules</div>
+                        <ul class="page-info-list">
+                            <li><span>👑</span> Room host can start the match</li>
+                            <li><span>⏱️</span> 10 min match time limit</li>
+                            <li><span>🏆</span> Most XP at end wins</li>
+                            <li><span>🚪</span> Leaving early forfeits match</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Multiplayer Match History -->
+            <div class="page-card" style="margin-top:1.5rem;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
+                    <div class="page-card-title" style="margin:0;">📜 Recent Multiplayer Matches</div>
+                    <button onclick="renderFilteredHistory('mp-history-body',['pvp','normal'])"
+                        style="background:none; border:1px solid var(--border-accent); color:var(--text-muted); padding:0.3rem 0.65rem; border-radius:8px; cursor:pointer; font-size:0.75rem; font-family:var(--font-body);">&#8635;
+                        Refresh</button>
+                </div>
+                <div id="mp-history-body">
+                    <p style="text-align:center; color:var(--text-muted); padding:1.5rem 0;">Loading...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         QUICK ROOM PAGE
+    ══════════════════════════════════════════════ -->
+    <div id="page-quick-room" class="spa-page" style="display:none;">
+        <header class="topbar">
+            <div class="topbar-left">
+                <h2 style="margin:0; font-size:1rem; font-weight:700; display:flex; align-items:center; gap:0.5rem;"><i
+                        data-lucide="zap" style="width:18px;height:18px;"></i> Quick Room</h2>
+            </div>
+        </header>
+        <main class="dashboard-main">
+            <div class="page-hero"
+                style="background:linear-gradient(135deg,rgba(251,191,36,0.12),rgba(245,158,11,0.06)); border:1px solid rgba(251,191,36,0.25);">
+                <div class="page-hero-icon"><i data-lucide="zap"></i></div>
+                <div>
+                    <h2 class="page-hero-title">Live Matchmaking</h2>
+                    <p class="page-hero-sub">Get matched with up to 6 players instantly. Room auto-starts in 60s or when
+                        full.</p>
+                </div>
+            </div>
+
+            <div class="page-two-col">
+                <div class="page-card">
+                    <div class="page-card-title">⚙️ Matchmaking Setup</div>
+                    <div class="page-form-group">
+                        <label class="page-label">Preferred Subject</label>
+                        <select id="qm-setup-subject" class="page-select"></select>
+                    </div>
+                    <button class="page-start-btn" style="background:linear-gradient(135deg,#f59e0b,#f97316);"
+                        onclick="startQuickMatch()">⚡ Find Match Now</button>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:1rem;">
+                    <div class="page-card">
+                        <div class="page-card-title">⚡ Quick Room Rules</div>
+                        <ul class="page-info-list">
+                            <li><span>👥</span> Up to 6 players per room</li>
+                            <li><span>⏳</span> 60s countdown — room starts when full or timer ends</li>
+                            <li><span>🎲</span> Mixed subjects from your grade</li>
+                            <li><span>🏆</span> Top scorer wins the arena</li>
+                            <li><span>🔥</span> Completing builds your daily streak</li>
+                        </ul>
+                    </div>
+                    <div class="page-card"
+                        style="background:linear-gradient(135deg,rgba(251,191,36,0.05),transparent);">
+                        <div class="page-card-title" style="color:#fbbf24;">🌟 Why Quick Room?</div>
+                        <p style="color:var(--text-muted); font-size:0.83rem; line-height:1.6;">Quick Room puts you
+                            against real players in seconds — no codes needed. It's the fastest way to climb the
+                            leaderboard and earn XP.</p>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </main>
+    </div>
+
+
+    <!-- ══════════════════════════════════════════════
+         BATTLE HISTORY PAGE
+    ══════════════════════════════════════════════ -->
+    <div id="page-battle-history" class="spa-page" style="display:none;">
+        <header class="topbar">
+            <div class="topbar-left">
+                <h2 style="margin:0; font-size:1rem; font-weight:700; display:flex; align-items:center; gap:0.5rem;"><i
+                        data-lucide="scroll-text" style="width:18px;height:18px;"></i> Battle History</h2>
+            </div>
+        </header>
+        <main class="dashboard-main">
+            <div class="page-hero"
+                style="background:linear-gradient(135deg,rgba(139,92,246,0.12),rgba(99,102,241,0.06)); border:1px solid rgba(139,92,246,0.2);">
+                <div class="page-hero-icon"><i data-lucide="scroll-text"></i></div>
+                <div>
+                    <h2 class="page-hero-title">Your Battle Record</h2>
+                    <p class="page-hero-sub">Every quiz you've played — wins, losses, XP earned and more.</p>
+                </div>
+            </div>
+            <div class="page-card" style="margin-top:1.5rem;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
+                    <div class="page-card-title" style="margin:0;">All Matches</div>
+                    <button onclick="fetchAndRenderHistory()"
+                        style="background:none; border:1px solid var(--border-accent); color:var(--text-muted); padding:0.35rem 0.75rem; border-radius:8px; cursor:pointer; font-size:0.78rem;">↻
+                        Refresh</button>
+                </div>
+                <div id="history-block-body">
+                    <p style="text-align:center; color:var(--text-muted); padding:2rem;">Loading history...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+
+    <!-- ══════════════════════════════════════════════
+         PROFILE PAGE
+    ══════════════════════════════════════════════ -->
+    <!-- CURRICULUM PAGE -->
+    <div id="page-curriculum" class="spa-page" style="display:none; padding:1.75rem; flex-direction:column;">
+        <div class="welcome-section">
+            <h2 class="welcome-text">Academic <span class="battle">Curriculum</span></h2>
+            <p class="welcome-sub" id="curriculum-class-subtitle">Syllabus overview for your class</p>
+        </div>
+
+        <div id="curriculum-content" style="display: flex; flex-direction: column; gap: 2rem;">
+            <!-- Subjects will be rendered here -->
+        </div>
+    </div>
+
+    <div id="page-profile" class="spa-page" style="display:none;">
+        <header class="topbar">
+            <div class="topbar-left">
+                <h2 style="margin:0; font-size:1rem; font-weight:700; display:flex; align-items:center; gap:0.5rem;"><i
+                        data-lucide="user" style="width:18px;height:18px;"></i> My Profile</h2>
+            </div>
+        </header>
+        <main class="dashboard-main">
+
+            <!-- Profile Banner -->
+            <div class="profile-page-banner">
+                <div class="ppb-avatar">
+                    <span class="css-avatar-xl"></span>
+                </div>
+                <div class="ppb-info">
+                    <h2 class="ppb-name" id="ppb-name">—</h2>
+                    <p class="ppb-email" id="ppb-email">—</p>
+                    <div class="ppb-badges-row">
+                        <span class="ppb-tag" id="ppb-class">—</span>
+                        <span class="ppb-tag gold" id="ppb-level">Lvl 1</span>
+                        <span class="ppb-tag fire" id="ppb-streak">🔥 0 Day Streak</span>
+                    </div>
+                </div>
+                <div class="ppb-xp-block">
+                    <div class="ppb-xp-num" id="ppb-xp">0 XP</div>
+                    <div class="ppb-xp-bar-bg">
+                        <div class="ppb-xp-bar-fill" id="ppb-xp-fill" style="width:0%"></div>
+                    </div>
+                    <div class="ppb-xp-label" id="ppb-xp-next">0 / 150 XP to next level</div>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="profile-stats-grid" id="profile-stats-grid">
+                <div class="pscard">
+                    <div class="pscard-icon">🎮</div>
+                    <div class="pscard-val" id="psp-matches">0</div>
+                    <div class="pscard-label">Quizzes Played</div>
+                </div>
+                <div class="pscard">
+                    <div class="pscard-icon">🏆</div>
+                    <div class="pscard-val" id="psp-wins">0</div>
+                    <div class="pscard-label">Wins</div>
+                </div>
+                <div class="pscard">
+                    <div class="pscard-icon">📉</div>
+                    <div class="pscard-val" id="psp-losses">0</div>
+                    <div class="pscard-label">Losses</div>
+                </div>
+                <div class="pscard">
+                    <div class="pscard-icon">🎯</div>
+                    <div class="pscard-val" id="psp-winrate">0%</div>
+                    <div class="pscard-label">Win Rate</div>
+                </div>
+                <div class="pscard">
+                    <div class="pscard-icon">⚡</div>
+                    <div class="pscard-val" id="psp-streak">0</div>
+                    <div class="pscard-label">Current Streak</div>
+                </div>
+                <div class="pscard">
+                    <div class="pscard-icon">🔥</div>
+                    <div class="pscard-val" id="psp-best-streak">0</div>
+                    <div class="pscard-label">Current Streak</div>
+                </div>
+            </div>
+
+            <div class="page-card" id="profile-records-container" style="display:none; margin-top:1.5rem;">
+                <div class="page-card-title">📜 My Records</div>
+                <div id="profile-records-list">
+                    <p style="text-align:center; color:var(--text-muted); font-size:0.85rem;">Loading records...</p>
+                </div>
+            </div>
+
+            <div class="page-two-col" style="margin-top:1.5rem;">
+
+                <!-- Badges -->
+                <div class="page-card">
+                    <div class="page-card-title">🏅 Achievements</div>
+                    <div class="badge-grid-profile" id="profile-page-badges">
+                        <div class="badge-icon locked" data-badge="Starter Badge" title="First Quiz Played">⚔️</div>
+                        <div class="badge-icon locked" data-badge="Learner" title="Reach 50 XP">🎓</div>
+                        <div class="badge-icon locked" data-badge="Warrior" title="5 Wins">🦁</div>
+                        <div class="badge-icon locked" data-badge="Champion" title="10 Wins">🏆</div>
+                        <div class="badge-icon locked" data-badge="Master" title="Reach 500 XP">👑</div>
+                        <div class="badge-icon locked" data-badge="Consistent" title="3-Day Streak">🔥</div>
+                        <div class="badge-icon locked" data-badge="Grinder" title="20 Quizzes Played">⚙️</div>
+                        <div class="badge-icon locked" data-badge="Streak King" title="7-Day Streak">👑</div>
+                        <div class="badge-icon locked" data-badge="Speedster" title="10 Fast Answers">⚡</div>
+                        <div class="badge-icon locked" data-badge="Elite" title="Reach 2000 XP">💎</div>
+                        <div class="badge-icon locked" data-badge="Legend" title="50 Wins">🎖️</div>
+                        <div class="badge-icon locked" data-badge="Daily Warrior" title="Complete Daily Challenge">📅</div>
+                        <div class="badge-icon locked" data-badge="Little Scholar" title="Reach 100 XP">🎒</div>
+                        <div class="badge-icon locked" data-badge="Math Wizard" title="Excel in Math">🧮</div>
+                        <div class="badge-icon locked" data-badge="Super Reader" title="Excel in English">📖</div>
+                        <div class="badge-icon locked" data-badge="Curious Explorer" title="Excel in Science/EVS">🔍</div>
+                    </div>
+                </div>
+
+                <!-- Account Settings -->
+                <div style="display:flex; flex-direction:column; gap:1rem;">
+                    <div class="page-card">
+                        <div class="page-card-title">✏️ Account Settings</div>
+
+                        <div class="settings-row">
+                            <label class="page-label">Display Name</label>
+                            <div style="display:flex; gap:0.5rem;">
+                                <input type="text" id="chg-name" class="page-input" placeholder="Your full name">
+                                <button class="settings-save-btn" onclick="changeName()">Save</button>
+                            </div>
+                            <p id="name-change-msg" class="settings-msg"></p>
+                            <!-- compat -->
+                            <input type="hidden" id="chg-username">
+                            <p id="username-change-msg" style="display:none;"></p>
+                        </div>
+
+                        <div class="settings-row">
+                            <label class="page-label">Email Address</label>
+                            <input type="email" id="chg-email" class="page-input" placeholder="New email address">
+                            <input type="password" id="chg-email-pwd" class="page-input" style="margin-top:0.4rem;"
+                                placeholder="Confirm with current password">
+                            <button class="settings-save-btn" style="margin-top:0.4rem; width:100%;"
+                                onclick="changeEmail()">Update Email</button>
+                            <p id="email-change-msg" class="settings-msg"></p>
+                        </div>
+                    </div>
+
+                    <div class="page-card">
+                        <div class="page-card-title">🔒 Change Password</div>
+                        <form id="form-change-password" style="display:flex; flex-direction:column; gap:0.5rem;">
+                            <input type="password" id="chg-current-pwd" class="page-input"
+                                placeholder="Current password" required>
+                            <input type="password" id="chg-new-pwd" class="page-input"
+                                placeholder="New password (min 6 chars)" required>
+                            <input type="password" id="chg-confirm-pwd" class="page-input"
+                                placeholder="Confirm new password" required>
+                            <p id="pwd-change-msg" class="settings-msg"></p>
+                            <button type="submit" class="settings-save-btn" style="width:100%; padding:0.7rem;">Save
+                                Password</button>
+                        </form>
+                    </div>
+
+                    <button onclick="logout()"
+                        style="width:100%; padding:0.75rem; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); color:#f87171; border-radius:10px; cursor:pointer; font-weight:600; font-size:0.875rem; transition:all 0.2s;"
+                        onmouseover="this.style.background='rgba(239,68,68,0.22)'"
+                        onmouseout="this.style.background='rgba(239,68,68,0.12)'">🚪 Log Out</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+
+    <!-- ══════════════════════════════════════════════
+         PROFILE MODAL
+    ══════════════════════════════════════════════ -->
+    <div class="modal-overlay" id="profile-modal">
+        <div class="modal-content"
+            style="position:relative; padding:0; overflow:visible; max-height:90vh; margin-top:2rem; display:flex; flex-direction:column; max-width:480px;">
+            <button onclick="closeProfileModal()" style="position:absolute; top:-14px; right:-14px; z-index:100;
+                       width:36px; height:36px; border-radius:50%;
+                       background:linear-gradient(135deg,#ef4444,#b91c1c);
+                       color:white; border:none; cursor:pointer;
+                       font-size:1.1rem; font-weight:bold;
+                       display:flex; align-items:center; justify-content:center;
+                       box-shadow:0 4px 12px rgba(239,68,68,0.5);
+                       transition:transform 0.15s ease;" onmouseover="this.style.transform='scale(1.15)'"
+                onmouseout="this.style.transform='scale(1)'" title="Close">&#x2715;</button>
+
+            <div style="overflow-y:auto; max-height:calc(90vh - 2rem); padding:2rem; border-radius:inherit;">
+
+                <!-- Header -->
+                <div class="profile-header">
+                    <div id="prof-modal-avatar-display"
+                        style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--secondary),var(--primary));margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;border:3px solid var(--border-accent);">
+                        ?</div>
+                    <h2 id="prof-username" style="font-family:var(--font-head); font-size:1.3rem; font-weight:700;">-
+                    </h2>
+                    <p id="prof-email" style="color:var(--text-muted); font-size:0.85rem; margin-top:0.25rem;">-</p>
+                </div>
+
+                <!-- Change Name -->
+                <div class="section-block">
+                    <label>Change Name</label>
+                    <div style="display:flex; gap:0.6rem; align-items:center;">
+                        <input type="text" id="chg-name" placeholder="Your full name (min 2 chars)" minlength="2"
+                            maxlength="48"
+                            style="flex:1; padding:0.7rem 0.9rem; border-radius:8px; border:1px solid var(--border-accent); background:var(--bg); color:var(--text); font-size:0.875rem; outline:none;">
+                        <button id="btn-save-name" onclick="changeName()"
+                            style="padding:0.7rem 1rem; background:linear-gradient(135deg,#6366f1,#9333ea); color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; white-space:nowrap; font-size:0.85rem;">Save</button>
+                    </div>
+                    <!-- Keep old ID for backward compat -->
+                    <input type="hidden" id="chg-username">
+                    <p id="name-change-msg" style="font-size:0.75rem; margin-top:0.4rem; color:var(--text-muted);"></p>
+                    <p id="username-change-msg" style="display:none;"></p>
+                </div>
+
+                <!-- Change Email -->
+                <div class="section-block">
+                    <label>Change Email</label>
+                    <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                        <input type="email" id="chg-email" placeholder="New email address"
+                            style="width:100%; padding:0.7rem 0.9rem; border-radius:8px; border:1px solid var(--border-accent); background:var(--bg); color:var(--text); font-size:0.875rem; outline:none;">
+                        <input type="password" id="chg-email-pwd" placeholder="Confirm with current password"
+                            style="width:100%; padding:0.7rem 0.9rem; border-radius:8px; border:1px solid var(--border-accent); background:var(--bg); color:var(--text); font-size:0.875rem; outline:none;">
+                        <button onclick="changeEmail()"
+                            style="padding:0.65rem 1rem; background:linear-gradient(135deg,#0891b2,#6366f1); color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:0.85rem;">Update
+                            Email</button>
+                    </div>
+                    <p id="email-change-msg" style="font-size:0.75rem; margin-top:0.4rem; color:var(--text-muted);"></p>
+                </div>
+
+                <!-- Change Password -->
+                <div class="section-block">
+                    <label>Change Password</label>
+                    <form id="form-change-password" style="display:flex; flex-direction:column; gap:0.5rem;">
+                        <input type="password" id="chg-current-pwd" required placeholder="Current Password"
+                            style="width:100%; padding:0.7rem 0.9rem; border-radius:8px; border:1px solid var(--border-accent); background:var(--bg); color:var(--text); font-size:0.875rem; outline:none;">
+                        <input type="password" id="chg-new-pwd" required placeholder="New Password (min 6 chars)"
+                            style="width:100%; padding:0.7rem 0.9rem; border-radius:8px; border:1px solid var(--border-accent); background:var(--bg); color:var(--text); font-size:0.875rem; outline:none;">
+                        <input type="password" id="chg-confirm-pwd" required placeholder="Confirm New Password"
+                            style="width:100%; padding:0.7rem 0.9rem; border-radius:8px; border:1px solid var(--border-accent); background:var(--bg); color:var(--text); font-size:0.875rem; outline:none;">
+                        <p id="pwd-change-msg" style="font-size:0.75rem; color:var(--text-muted);"></p>
+                        <button type="submit" class="modal-btn">Save Password</button>
+                    </form>
+                </div>
+
+                <button onclick="logout()" class="modal-btn danger">Log Out</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ══════════════════════════════════════════════
+         GAME SETUP MODALS
+    ══════════════════════════════════════════════ -->
+
+    <!-- Quick Match -->
+    <div class="modal-overlay" id="quick-match-modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('quick-match-modal')">&times;</button>
+            <h2 class="modal-title">⚡ Quick Matchmaking</h2>
+            <div class="modal-body">
+                <div class="room-inputs">
+                    <label>Preferred Subject</label>
+                    <select id="qm-setup-subject" class="page-select">
+                        <option value="">Select Subject</option>
+                    </select>
+                </div>
+                <button class="modal-btn secondary" onclick="startQuickMatch()">Find Live Match</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Single Player / Mixed Subjects Mode -->
+    <div class="modal-overlay" id="singleplayer-modal">
+        <div class="modal-content" style="max-height:90vh; overflow-y:auto;">
+            <button class="close-btn" onclick="closeModal('singleplayer-modal')">&#x2715;</button>
+            <h2 class="modal-title">Practice Arena</h2>
+
+            <!-- Tabs -->
+            <div style="display:flex; gap:0; border-bottom:1px solid var(--border); margin-bottom:1.25rem;">
+                <button id="sp-tab-single" onclick="spSwitchTab('single')"
+                    style="flex:1; padding:0.6rem 1rem; background:none; border:none; border-bottom:2px solid var(--primary); color:var(--primary); font-weight:700; font-size:0.85rem; cursor:pointer; font-family:var(--font-head); transition:all 0.15s;">
+                    Single Subject
+                </button>
+                <button id="sp-tab-mixed" onclick="spSwitchTab('mixed')"
+                    style="flex:1; padding:0.6rem 1rem; background:none; border:none; border-bottom:2px solid transparent; color:var(--text-muted); font-weight:600; font-size:0.85rem; cursor:pointer; font-family:var(--font-head); transition:all 0.15s;">
+                    Mixed Subjects
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="room-inputs">
+                    <!-- Single Subject row — shown in 'single' tab -->
+                    <div id="modal-subject-row">
+                        <label>Select Subject</label>
+                        <select id="setup-subject" class="page-select">
+                            <option value="" disabled selected>— Select —</option>
+                        </select>
+                    </div>
+                    <!-- Mixed Subjects info — shown in 'mixed' tab -->
+                    <div id="modal-mixed-badge"
+                        style="display:none; background:rgba(99,102,241,0.12); border:1px solid rgba(99,102,241,0.3); border-radius:8px; padding:0.75rem 1rem; text-align:center;">
+                        <span style="color:#818cf8; font-size:0.85rem; font-weight:600;">Mixed Subjects Mode — questions
+                            from all subjects in your class</span>
+                    </div>
+
+                    <!-- Difficulty — custom icon buttons -->
+                    <label style="margin-top:0.75rem; display:block;">Difficulty Level</label>
+                    <input type="hidden" id="setup-difficulty" value="">
+                    <div style="display:flex; gap:0.5rem; margin-top:0.35rem;" id="difficulty-btns">
+                        <!-- Easy: Shield icon -->
+                        <button type="button" class="diff-btn" data-val="Easy" onclick="selectDifficulty('Easy')"
+                            style="flex:1; display:flex; flex-direction:column; align-items:center; gap:0.25rem; padding:0.65rem 0.4rem; border-radius:10px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-family:var(--font-body); transition:all 0.15s;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22c55e"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.25C17.25 22.15 21 17.25 21 12V7z" />
+                            </svg>
+                            <span style="font-size:0.78rem; font-weight:600;">Easy</span>
+                            <span style="font-size:0.62rem; color:var(--text-muted);">+5 XP / Q</span>
+                        </button>
+                        <!-- Medium: Target/Crosshair icon -->
+                        <button type="button" class="diff-btn" data-val="Medium" onclick="selectDifficulty('Medium')"
+                            style="flex:1; display:flex; flex-direction:column; align-items:center; gap:0.25rem; padding:0.65rem 0.4rem; border-radius:10px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-family:var(--font-body); transition:all 0.15s;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#eab308"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10" />
+                                <circle cx="12" cy="12" r="6" />
+                                <circle cx="12" cy="12" r="2" />
+                                <line x1="12" y1="2" x2="12" y2="4" />
+                                <line x1="12" y1="20" x2="12" y2="22" />
+                                <line x1="2" y1="12" x2="4" y2="12" />
+                                <line x1="20" y1="12" x2="22" y2="12" />
+                            </svg>
+                            <span style="font-size:0.78rem; font-weight:600;">Medium</span>
+                            <span style="font-size:0.62rem; color:var(--text-muted);">+10 XP / Q</span>
+                        </button>
+                        <!-- Hard: Flame icon -->
+                        <button type="button" class="diff-btn" data-val="Hard" onclick="selectDifficulty('Hard')"
+                            style="flex:1; display:flex; flex-direction:column; align-items:center; gap:0.25rem; padding:0.65rem 0.4rem; border-radius:10px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-family:var(--font-body); transition:all 0.15s;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ef4444"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M8.5 14.5A4.5 4.5 0 0 0 17 12c0-2-.5-3.5-1.5-5 0 1.5-1 2.5-2 3-1-2-1.5-4-1-6C9 5.5 7 8 7 11c0 .9.17 1.76.5 2.5z" />
+                                <path d="M12 20a6 6 0 0 0 0-12c.5 2-.5 4-2 5a3 3 0 0 0 2 7z" />
+                            </svg>
+                            <span style="font-size:0.78rem; font-weight:600;">Hard</span>
+                            <span style="font-size:0.62rem; color:var(--text-muted);">+20 XP / Q</span>
+                        </button>
+                    </div>
+
+                    <!-- Number of Questions — pill grid -->
+                    <label style="margin-top:0.85rem; display:block;">Number of Questions</label>
+                    <input type="hidden" id="setup-num-q" value="">
+                    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:0.4rem; margin-top:0.35rem;"
+                        id="numq-btns">
+                        <button type="button" class="numq-btn" data-val="5" onclick="selectNumQ(5)"
+                            style="padding:0.45rem 0; border-radius:8px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-size:0.78rem; font-weight:600; font-family:var(--font-body); transition:all 0.15s;">5</button>
+                        <button type="button" class="numq-btn" data-val="10" onclick="selectNumQ(10)"
+                            style="padding:0.45rem 0; border-radius:8px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-size:0.78rem; font-weight:600; font-family:var(--font-body); transition:all 0.15s;">10</button>
+                        <button type="button" class="numq-btn" data-val="15" onclick="selectNumQ(15)"
+                            style="padding:0.45rem 0; border-radius:8px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-size:0.78rem; font-weight:600; font-family:var(--font-body); transition:all 0.15s;">15</button>
+                        <button type="button" class="numq-btn" data-val="20" onclick="selectNumQ(20)"
+                            style="padding:0.45rem 0; border-radius:8px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-size:0.78rem; font-weight:600; font-family:var(--font-body); transition:all 0.15s;">20</button>
+                        <button type="button" class="numq-btn" data-val="25" onclick="selectNumQ(25)"
+                            style="padding:0.45rem 0; border-radius:8px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-size:0.78rem; font-weight:600; font-family:var(--font-body); transition:all 0.15s;">25</button>
+                        <button type="button" class="numq-btn" data-val="30" onclick="selectNumQ(30)"
+                            style="padding:0.45rem 0; border-radius:8px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-size:0.78rem; font-weight:600; font-family:var(--font-body); transition:all 0.15s;">30</button>
+                        <button type="button" class="numq-btn" data-val="40" onclick="selectNumQ(40)"
+                            style="padding:0.45rem 0; border-radius:8px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-size:0.78rem; font-weight:600; font-family:var(--font-body); transition:all 0.15s;">40</button>
+                        <button type="button" class="numq-btn" data-val="50" onclick="selectNumQ(50)"
+                            style="padding:0.45rem 0; border-radius:8px; border:1.5px solid var(--border); background:var(--bg-card2); color:var(--text-soft); cursor:pointer; font-size:0.78rem; font-weight:600; font-family:var(--font-body); transition:all 0.15s;">50</button>
+                    </div>
+
+                    <p id="sp-modal-error" style="color:#f87171; font-size:0.78rem; margin-top:0.5rem; display:none;">
+                    </p>
+                </div>
+                <input type="hidden" id="setup-mode" value="single">
+                <button class="modal-btn" onclick="startGameCustom()">Start Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.spSwitchTab = function spSwitchTab(tab) {
+            const isMixed = tab === 'mixed';
+            document.getElementById('setup-mode').value = isMixed ? 'study' : 'single';
+            document.getElementById('modal-subject-row').style.display = isMixed ? 'none' : 'block';
+            document.getElementById('modal-mixed-badge').style.display = isMixed ? 'block' : 'none';
+            const singleTab = document.getElementById('sp-tab-single');
+            const mixedTab = document.getElementById('sp-tab-mixed');
+            singleTab.style.borderBottomColor = isMixed ? 'transparent' : 'var(--primary)';
+            singleTab.style.color = isMixed ? 'var(--text-muted)' : 'var(--primary)';
+            singleTab.style.fontWeight = isMixed ? '600' : '700';
+            mixedTab.style.borderBottomColor = isMixed ? 'var(--primary)' : 'transparent';
+            mixedTab.style.color = isMixed ? 'var(--primary)' : 'var(--text-muted)';
+            mixedTab.style.fontWeight = isMixed ? '700' : '600';
+            // Reset selections on tab switch
+            resetModalSelections();
+        };
+
+        window.resetModalSelections = function resetModalSelections() {
+            document.getElementById('setup-difficulty').value = '';
+            document.getElementById('setup-num-q').value = '';
+            document.querySelectorAll('.diff-btn').forEach(b => {
+                b.style.borderColor = 'var(--border)';
+                b.style.background = 'var(--bg-card2)';
+                b.style.color = 'var(--text-soft)';
+                b.style.boxShadow = 'none';
+            });
+            document.querySelectorAll('.numq-btn').forEach(b => {
+                b.style.borderColor = 'var(--border)';
+                b.style.background = 'var(--bg-card2)';
+                b.style.color = 'var(--text-soft)';
+            });
+            const err = document.getElementById('sp-modal-error');
+            if (err) err.style.display = 'none';
+        }
+
+        window.selectDifficulty = function (val) {
+            document.getElementById('setup-difficulty').value = val;
+            const colors = { Easy: '#22c55e', Medium: '#eab308', Hard: '#ef4444' };
+            document.querySelectorAll('.diff-btn').forEach(b => {
+                const isActive = b.dataset.val === val;
+                b.style.borderColor = isActive ? colors[val] : 'var(--border)';
+                b.style.background = isActive ? colors[val] + '22' : 'var(--bg-card2)';
+                b.style.color = isActive ? colors[val] : 'var(--text-soft)';
+                b.style.boxShadow = isActive ? `0 0 10px ${colors[val]}44` : 'none';
+            });
+            const err = document.getElementById('sp-modal-error');
+            if (err) err.style.display = 'none';
+        };
+
+        window.selectNumQ = function (val) {
+            document.getElementById('setup-num-q').value = String(val);
+            document.querySelectorAll('.numq-btn').forEach(b => {
+                const isActive = Number(b.dataset.val) === val;
+                b.style.borderColor = isActive ? 'var(--primary)' : 'var(--border)';
+                b.style.background = isActive ? 'rgba(var(--primary-rgb,74,222,128),0.15)' : 'var(--bg-card2)';
+                b.style.color = isActive ? 'var(--primary)' : 'var(--text-soft)';
+            });
+            const err = document.getElementById('sp-modal-error');
+            if (err) err.style.display = 'none';
+        };
+    </script>
+
+
+
+    <!-- Multiplayer -->
+    <div class="modal-overlay" id="multiplayer-modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('multiplayer-modal')">&times;</button>
+            <h2 class="modal-title">⚔️ Multiplayer Arena</h2>
+            <div class="modal-body">
+                <div class="room-inputs">
+                    <label>Arena Subject</label>
+                    <select id="mp-setup-subject" class="page-select">
+                        <option value="">Select Subject</option>
+                    </select>
+                    <div style="display:flex; gap:0.75rem;">
+                        <button class="modal-btn secondary" onclick="createRoom('pvp')" style="font-size:0.82rem;">PvP
+                            (Max 2)</button>
+                        <button class="modal-btn alt" onclick="createRoom('normal')" style="font-size:0.82rem;">Large
+                            (Max 10)</button>
+                    </div>
+                </div>
+
+                <div class="modal-divider">
+                    <hr><span>or join via code</span>
+                    <hr>
+                </div>
+
+                <div class="room-inputs">
+                    <input type="text" id="join-room-code" placeholder="ENTER CODE"
+                        style="text-transform:uppercase; font-size:1.2rem; text-align:center; letter-spacing:6px; font-family:monospace;">
+                    <button class="modal-btn alt" onclick="joinRoomFromInput()">Join Arena</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div class="modal-overlay" id="history-modal">
+        <div class="modal-content glass-card">
+            <button class="close-btn" onclick="closeModal('history-modal')">&times;</button>
+            <h2 class="modal-title">📜 Battle History</h2>
+            <div class="modal-body" id="history-modal-body" style="max-height:400px; overflow-y:auto;">
+                <p style="text-align:center; color:var(--text-muted); font-size:0.85rem;">Loading records...</p>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ══════════════════════════════════════════════
+         LOBBY SCREEN
+    ══════════════════════════════════════════════ -->
+    <div id="lobby-screen"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:var(--bg); z-index:2000; overflow-y:auto; padding:2rem;">
+        <button class="btn-action outline" onclick="leaveLobby()"
+            style="position:absolute; top:2rem; left:2rem; padding:0.5rem 1rem;">&larr; Leave</button>
+        <div class="glass-card" style="max-width:560px; margin:5rem auto; text-align:center;">
+            <p
+                style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:0.5rem;">
+                Room Code</p>
+            <h2 id="lobby-code-display"
+                style="font-family:var(--font-head); font-size:3rem; font-weight:800; color:var(--primary); letter-spacing:8px;">
+                ---</h2>
+            <div id="lobby-loader" class="loader-spinner" style="margin:1.5rem auto;"></div>
+            <p id="lobby-status-msg" style="color:var(--text-muted); font-size:0.875rem; margin-bottom:1.5rem;">Waiting
+                for players...</p>
+            <div id="lobby-players-list"></div>
+            <button class="btn-gradient" id="btn-start-match" onclick="emitStartMatch()"
+                style="display:none; width:100%;">Start Match</button>
+        </div>
+    </div>
+
+
+    <!-- ══════════════════════════════════════════════
+         GAME SCREEN
+    ══════════════════════════════════════════════ -->
+    <div id="game-screen"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:var(--bg); z-index:3000; overflow-y:auto; flex-direction:column; padding:1.5rem;">
+
+        <div class="game-header-bar" id="game-header-bar">
+            <button onclick="leaveQuiz()" title="Exit to Dashboard"
+                style="background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.25); color:#f87171; padding:0.4rem 0.9rem; border-radius:8px; cursor:pointer; font-size:0.82rem; font-weight:600; transition:all 0.2s;"
+                onmouseover="this.style.background='rgba(239,68,68,0.25)'"
+                onmouseout="this.style.background='rgba(239,68,68,0.12)'">&#x2190; Exit</button>
+
+            <div style="font-size:1rem; font-weight:600; color:var(--text-muted);">
+                Question <span id="game-q-num"
+                    style="color:var(--text); font-size:1.2rem; font-family:var(--font-head);">1</span>
+                <span style="font-size:0.85rem;"> / <span id="game-q-total">0</span></span>
+            </div>
+
+            <div class="timer-circle" id="timer-circle-element">
+                <span id="game-timer"
+                    style="font-size:1.3rem; font-weight:700; color:var(--text); font-family:var(--font-head);">30</span>
+            </div>
+
+            <div style="font-size:1rem; font-weight:600; color:var(--text-muted);">
+                Score: <span id="game-score"
+                    style="color:var(--primary); font-size:1.3rem; font-family:var(--font-head);">0</span>
+            </div>
+        </div>
+
+        <div id="game-body-row" style="display:flex; gap:1.25rem; align-items:flex-start; flex:1; min-height:0;">
+            <div style="flex:1; min-width:0;">
+                <div class="glass-card" id="quiz-question-card"
+                    style="width:100%; text-align:center; padding:3rem 2.5rem;">
+                    <h2 id="game-question-text">Loading Question...</h2>
+                    <div class="options-grid" id="game-options"></div>
+                </div>
+            </div>
+
+            <div id="game-live-leaderboard" style="display:none; flex-direction:column; gap:0.5rem;
+                        width:250px; min-width:250px;
+                        background:var(--bg-card);
+                        border:1px solid var(--border);
+                        border-radius:var(--radius);
+                        padding:1rem;
+                        position:sticky; top:0;
+                        max-height:calc(100vh - 12rem);
+                        overflow-y:auto;">
+                <div
+                    style="font-size:0.7rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:0.5rem; border-bottom:1px solid var(--border); padding-bottom:0.5rem;">
+                    🏆 Live Leaderboard
+                </div>
+            </div>
+            <div id="game-live-rank" style="display:none;"></div>
+        </div>
+    </div>
+
+
+    <!-- ══════════════════════════════════════════════
+         RESULT SCREEN
+    ══════════════════════════════════════════════ -->
+    <div id="result-screen"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:var(--bg); z-index:4000; overflow-y:auto; padding:2rem;">
+        <div class="glass-card" style="max-width:580px; margin:4rem auto; text-align:center;">
+            <h1
+                style="font-family:var(--font-head); font-size:2.5rem; font-weight:800; margin-bottom:0.75rem; color:var(--primary);">
+                Match Finished!</h1>
+            <h2 id="results-winner"
+                style="font-size:1.1rem; color:var(--text-soft); font-weight:500; margin-bottom:1.5rem;">Evaluating...
+            </h2>
+
+            <div
+                style="display:flex; justify-content:space-around; background:rgba(0,0,0,0.25); padding:1.5rem; border-radius:12px; margin-bottom:1.5rem; border:1px solid var(--border);">
+                <div>
+                    <span
+                        style="color:var(--text-muted); font-size:0.8rem; display:block; margin-bottom:0.3rem;">Correct</span>
+                    <h3 id="res-correct"
+                        style="color:#4ade80; font-size:2rem; font-family:var(--font-head); font-weight:800;">0</h3>
+                </div>
+                <div>
+                    <span
+                        style="color:var(--text-muted); font-size:0.8rem; display:block; margin-bottom:0.3rem;">Wrong</span>
+                    <h3 id="res-wrong"
+                        style="color:#f87171; font-size:2rem; font-family:var(--font-head); font-weight:800;">0</h3>
+                </div>
+                <div>
+                    <span style="color:var(--text-muted); font-size:0.8rem; display:block; margin-bottom:0.3rem;">XP
+                        Earned</span>
+                    <h3 id="res-xp"
+                        style="color:var(--primary); font-size:2rem; font-family:var(--font-head); font-weight:800;">0
+                    </h3>
+                </div>
+            </div>
+
+            <div style="margin-bottom:1.5rem; padding:0 0.5rem;">
+                <div
+                    style="display:flex; justify-content:space-between; margin-bottom:0.4rem; font-size:0.8rem; color:var(--text-muted);">
+                    <span id="res-level-label">Level Progress</span>
+                    <span id="res-xp-label">0 / 0 XP</span>
+                </div>
+                <div class="progress-container">
+                    <div id="res-progress-fill" class="progress-fill" style="width:0%;"></div>
+                </div>
+            </div>
+
+            <div id="results-leaderboard"
+                style="display:flex; flex-direction:column; gap:0.75rem; margin-bottom:1.5rem; text-align:left;"></div>
+
+            <button class="btn-gradient" onclick="openModal('solutions-modal')"
+                style="background:linear-gradient(135deg,#10b981,#059669); margin-bottom:0.75rem; width:100%;">View
+                Solutions</button>
+            <button class="btn-action outline" onclick="returnToDashboard()" style="width:100%;">Return to
+                Dashboard</button>
+        </div>
+    </div>
+
+
+    <!-- ══════════════════════════════════════════════
+         SOLUTIONS MODAL
+    ══════════════════════════════════════════════ -->
+    <div class="modal-overlay" id="solutions-modal" style="z-index:5000;">
+        <div class="modal-content glass-card"
+            style="max-width:680px; max-height:80vh; display:flex; flex-direction:column;">
+            <button class="close-btn" onclick="closeModal('solutions-modal')">&times;</button>
+            <h2 class="modal-title">💡 Mission Solutions</h2>
+            <div id="solutions-list" class="modal-body" style="overflow-y:auto; flex:1; padding-right:0.5rem;"></div>
+        </div>
+    </div>
+
+
+    <!-- ══════════════════════════════════════════════
+         EARLY LEARN ZONE (Nursery - UKG)
+    ══════════════════════════════════════════════ -->
+    <div id="early-learn-screen" style="display:none;">
+        <main style="padding-top: 2rem;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: 1.5rem; padding: 0 1rem;">
+                <div class="elz-title" style="font-size: 2rem;">Edu <span>Battle</span> <span class="elz-grade-badge" id="elz-grade-name" style="font-size: 1rem; vertical-align: middle;">Grade</span></div>
+                <div style="display:flex; align-items:center; gap:0.75rem;">
+                    <div class="elz-stars-display">
+                        <span>⭐</span> <span id="elz-total-stars">0</span>
+                    </div>
+                    <button class="elz-lock-btn" id="elz-lock-btn" onclick="toggleParentLock()">🔓 Parent Lock</button>
+                    <!-- Profile Dropdown -->
+                    <div class="elz-profile-drop" style="position: relative;">
+                        <button class="elz-profile-btn" onclick="document.getElementById('elz-dropdown-menu').classList.toggle('show')" id="elz-profile-name-btn">
+                            <span class="elz-avatar-circle" id="elz-avatar-circle">?</span>
+                            <span id="elz-display-name">Profile</span> 
+                            <span class="elz-chevron">▾</span>
+                        </button>
+                        <div id="elz-dropdown-menu" class="elz-dropdown-menu">
+                            <div class="elz-dropdown-item" onclick="window.openElzProfile(); document.getElementById('elz-dropdown-menu').classList.remove('show')">
+                                <span style="font-size: 1.2rem;">📊</span> View Record
+                            </div>
+                            <div class="elz-dropdown-item" onclick="window.openElzEditProfile(); document.getElementById('elz-dropdown-menu').classList.remove('show')">
+                                <span style="font-size: 1.2rem;">✏️</span> Edit Profile
+                            </div>
+                            <div class="elz-dropdown-divider"></div>
+                            <div class="elz-dropdown-item elz-logout-item" onclick="window.logoutUser()">
+                                <span style="font-size: 1.2rem;">🚪</span> Logout
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ELZ Profile Modal (View Stats) -->
+            <div id="elz-profile-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); backdrop-filter:blur(10px); z-index:9999; align-items:center; justify-content:center;">
+                <div class="elz-card" style="padding: 2rem; width: 90%; max-width: 600px; position:relative; max-height:80vh; overflow-y:auto;">
+                    <button onclick="document.getElementById('elz-profile-modal').style.display='none'" style="position:absolute; top:1rem; right:1rem; background:none; border:none; color:#fff; font-size:1.5rem; cursor:pointer;">×</button>
+                    <h2 style="color:#fff; font-size:1.8rem; margin-bottom:1.5rem; text-align:center;">Kid's Activity Record ⏱️</h2>
+                    <div id="elz-stats-container" style="color:#e2e8f0;"></div>
+                </div>
+            </div>
+
+            <!-- ELZ Edit Profile Modal -->
+            <div id="elz-edit-profile-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); backdrop-filter:blur(10px); z-index:9999; align-items:center; justify-content:center;">
+                <div class="elz-card" style="padding: 2rem; width: 90%; max-width: 400px; position:relative;">
+                    <button onclick="document.getElementById('elz-edit-profile-modal').style.display='none'" style="position:absolute; top:1rem; right:1rem; background:none; border:none; color:#fff; font-size:1.5rem; cursor:pointer;">×</button>
+                    <h2 style="color:#fff; font-size:1.5rem; margin-bottom:1.5rem; text-align:center;">Edit Profile</h2>
+                    <div style="display:flex; flex-direction:column; gap:1rem;">
+                        <input type="text" id="elz-edit-name" placeholder="Child's Name" class="elz-lock-input" style="letter-spacing:normal; text-align:left; font-size:1rem;">
+                        <input type="password" id="elz-edit-old-pwd" placeholder="Current Password" class="elz-lock-input" style="letter-spacing:normal; text-align:left; font-size:1rem;">
+                        <input type="password" id="elz-edit-new-pwd" placeholder="New Password (optional)" class="elz-lock-input" style="letter-spacing:normal; text-align:left; font-size:1rem;">
+                        <div id="elz-edit-msg" style="color:#ef4444; font-size:0.85rem; text-align:center;"></div>
+                        <button onclick="window.saveElzProfile()" class="elz-lock-submit" style="margin-top:0.5rem;">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+            <div id="elz-subject-grid"></div>
+            <div id="elz-activity-view"></div>
+        </main>
+
+        <div class="elz-mascot" id="elz-mascot-icon" onclick="speakMascot()">🐱</div>
+        <div class="elz-mascot-bubble" id="elz-mascot-bubble">Hi there! Ready to learn?</div>
+    </div>
+
+    <!-- Parent Lock Overlay -->
+    <div class="elz-lock-overlay" id="elz-lock-overlay">
+        <div class="elz-lock-card">
+            <div style="font-size:3.5rem; margin-bottom:0.75rem;">🔒</div>
+            <h2>Parent Lock Active</h2>
+            <p>Enter the password to unlock and exit Learn Zone</p>
+            <input type="password" class="elz-lock-input" id="elz-lock-pass" maxlength="4" placeholder="••••" inputmode="numeric">
+            <button class="elz-lock-submit" onclick="attemptUnlock()">Unlock</button>
+            <p id="elz-lock-error" style="color:#f87171; font-size:0.8rem; margin-top:0.75rem; display:none;">Wrong password. Try again.</p>
+        </div>
+    </div>
+
+
+
+    <!-- ══════════════════════════════════════════════
+         LEARN ZONE SCREEN
+    ══════════════════════════════════════════════ -->
+    <div id="learn-zone-screen"
+        style="display:none; padding:1.75rem; max-width:1200px; margin-left:var(--sidebar-w); width:calc(100% - var(--sidebar-w));">
+        <span id="lz-class-title" hidden></span>
+
+        <main>
+            <div id="lz-subject-grid"
+                style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1.25rem; margin-bottom:2rem;">
+            </div>
+
+            <div id="lz-topic-view" class="glass-card" style="display:none; padding:1.75rem; min-height:calc(100vh - 9rem);">
+                <div
+                    style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:1rem; margin-bottom:1.5rem;">
+                    <div>
+                        <h2 id="lz-topic-title" style="font-family:var(--font-head); color:var(--primary);">Loading...
+                        </h2>
+                        <span id="lz-topic-subtitle" style="color:var(--text-muted); font-size:0.85rem;">Curated Content
+                            Platform</span>
+                    </div>
+                    <div style="display:flex; gap:0.75rem;">
+                        <button class="btn-gradient" id="lz-start-quiz-btn"
+                            style="background:linear-gradient(135deg,#10b981,#059669);">Practice Quiz</button>
+                                                <button class="btn-action alt" onclick="hideTopicView()">← Back to Subjects</button>
+                    </div>
+                </div>
+                <div id="lz-content-area"
+                    style="min-height:400px; background:rgba(0,0,0,0.3); border-radius:10px; padding:1.5rem;"></div>
+            </div>
+        </main>
+    </div>
+
+
+    <!-- ══════════════════════════════════════════════
+         CONNECT PAGE
+    ══════════════════════════════════════════════ -->
+    <div id="page-connect" class="spa-page" style="display:none;">
+        <header class="topbar">
+            <div class="topbar-left">
+                <h2 style="margin:0; font-size:1rem; font-weight:700; display:flex; align-items:center; gap:0.5rem;"><i
+                        data-lucide="users" style="width:18px;height:18px;"></i> Connect</h2>
+            </div>
+        </header>
+
+        <main class="dashboard-main">
+
+            <!-- Hero -->
+            <div class="page-hero"
+                style="background:linear-gradient(135deg,rgba(147,51,234,0.13),rgba(236,72,153,0.07)); border:1px solid rgba(147,51,234,0.22);">
+                <div class="page-hero-icon"><i data-lucide="handshake"></i></div>
+                <div>
+                    <h2 class="page-hero-title">Find Battle Partners</h2>
+                    <p class="page-hero-sub">Discover students from your class, challenge them to duels, and grow your
+                        network.</p>
+                </div>
+            </div>
+
+            <!-- Search + Filter bar -->
+            <div style="display:flex; align-items:center; gap:0.75rem; margin-top:1.5rem; flex-wrap:wrap;">
+                <!-- Search -->
+                <div style="position:relative; flex:1; min-width:220px; max-width:420px;">
+                    <span
+                        style="position:absolute; left:0.85rem; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:0.9rem; pointer-events:none;">🔍</span>
+                    <input id="connect-search" type="text" placeholder="Search by name or username…"
+                        oninput="connectFilter()"
+                        style="width:100%; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:0.55rem 1rem 0.55rem 2.4rem; color:var(--text); font-family:var(--font-body); font-size:0.84rem; outline:none; transition:border-color 0.2s, box-shadow 0.2s;"
+                        onfocus="this.style.borderColor='rgba(168,85,247,0.5)'; this.style.boxShadow='0 0 0 3px rgba(168,85,247,0.12)';"
+                        onblur="this.style.borderColor='rgba(255,255,255,0.1)'; this.style.boxShadow='none';">
+                </div>
+
+                <!-- Filter button -->
+                <div style="position:relative;" id="connect-filter-wrapper">
+                    <button id="connect-filter-btn" onclick="toggleConnectFilter()"
+                        style="display:flex; align-items:center; gap:0.5rem; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:0.55rem 1rem; color:var(--text-soft); font-family:var(--font-body); font-size:0.84rem; cursor:pointer; transition:all 0.18s; white-space:nowrap;"
+                        onmouseover="this.style.borderColor='rgba(168,85,247,0.4)'; this.style.color='var(--primary)';"
+                        onmouseout="this.style.borderColor='rgba(255,255,255,0.1)'; this.style.color='var(--text-soft)';">
+                        ⚙️ Filter
+                        <span id="connect-filter-count"
+                            style="display:none; background:var(--primary); color:white; font-size:0.62rem; font-weight:700; padding:1px 6px; border-radius:20px;"></span>
+                    </button>
+
+                    <!-- Filter dropdown -->
+                    <div id="connect-filter-panel"
+                        style="display:none; position:absolute; top:calc(100% + 10px); left:0; min-width:220px; background:#131929; border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:1rem; z-index:200; box-shadow:0 16px 48px rgba(0,0,0,0.6);">
+                        <!-- Class filters removed for strict grade isolation -->
+                        <div
+                            style="font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--text-muted); margin:0 0 0.65rem;">
+                            Sort By</div>
+                        <select id="connect-sort" class="page-select" onchange="connectFilter()">
+                            <option value="xp">Highest XP</option>
+                            <option value="wins">Most Wins</option>
+                            <option value="name">Name A–Z</option>
+                        </select>
+                        <button onclick="clearConnectFilters()"
+                            style="margin-top:0.75rem; width:100%; background:none; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:0.4rem; color:var(--text-muted); font-family:var(--font-body); font-size:0.8rem; cursor:pointer;">Clear
+                            filters</button>
+                    </div>
+                </div>
+
+                <!-- Active filter chips -->
+                <div id="connect-chips" style="display:flex; flex-wrap:wrap; gap:0.4rem;"></div>
+            </div>
+
+            <!-- Result count -->
+            <div style="margin:1rem 0 0.75rem; font-size:0.8rem; color:var(--text-muted);" id="connect-result-count">
+                Loading players…</div>
+
+            <!-- People grid -->
+            <div id="connect-grid"
+                style="display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:1rem;">
+                <!-- skeleton cards -->
+                <div class="connect-skeleton"></div>
+                <div class="connect-skeleton"></div>
+                <div class="connect-skeleton"></div>
+                <div class="connect-skeleton"></div>
+                <div class="connect-skeleton"></div>
+                <div class="connect-skeleton"></div>
+            </div>
+
+            <div class="page-two-col" style="margin-top:1.5rem;">
+                <div class="page-card">
+                    <div class="page-card-title">📨 Friend Requests</div>
+                    <div id="connect-requests-list" style="display:flex; flex-direction:column; gap:0.65rem;">
+                        <p style="color:var(--text-muted); font-size:0.82rem;">No pending requests.</p>
+                    </div>
+                </div>
+                <div class="page-card">
+                    <div class="page-card-title">🤝 Friends</div>
+                    <div id="connect-friends-list" style="display:flex; flex-direction:column; gap:0.65rem;">
+                        <p style="color:var(--text-muted); font-size:0.82rem;">No friends yet. Send a request above.</p>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Connect page CSS + JS -->
+    <style>
+        /* ── Connect page ── */
+        .cf-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.82rem;
+            color: var(--text-soft);
+            cursor: pointer;
+            padding: 0.25rem 0;
+            transition: color 0.12s;
+        }
+
+        .cf-label:hover {
+            color: var(--text);
+        }
+
+        .cf-label input[type=checkbox] {
+            accent-color: var(--primary);
+            width: 14px;
+            height: 14px;
+            cursor: pointer;
+        }
+
+        .connect-skeleton {
+            height: 180px;
+            border-radius: var(--radius);
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(255, 255, 255, 0.07) 50%, rgba(255, 255, 255, 0.04) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        .people-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            transition: border-color 0.2s, transform 0.18s;
+            position: relative;
+        }
+
+        .people-card:hover {
+            border-color: rgba(147, 51, 234, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .pc-top {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .pc-avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #06b6d4, #9333ea);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+            font-family: var(--font-head);
+        }
+
+        .pc-info {
+            min-width: 0;
+        }
+
+        .pc-name {
+            font-weight: 700;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .pc-class {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .pc-stats {
+            display: flex;
+            gap: 0.65rem;
+        }
+
+        .pc-stat {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+            padding: 0.4rem 0.5rem;
+            text-align: center;
+        }
+
+        .pc-stat-val {
+            font-family: var(--font-head);
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .pc-stat-lbl {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .pc-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .pc-btn {
+            flex: 1;
+            padding: 0.5rem 0.75rem;
+            border-radius: 9px;
+            border: none;
+            font-family: var(--font-body);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .pc-btn-primary {
+            background: linear-gradient(135deg, #9333ea, #ec4899);
+            color: white;
+        }
+
+        .pc-btn-primary:hover {
+            opacity: 0.88;
+            transform: scale(1.02);
+        }
+
+        .pc-btn-ghost {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-soft);
+        }
+
+        .pc-btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text);
+        }
+
+        .pc-online-dot {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 8px #22c55e;
+        }
+    </style>
+
+    <script>
+        // Connect page logic moved to client/js/dashboard.js
+    </script>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/curriculum_data.js"></script>
+    <script src="js/dashboard.js?v=202504276"></script>
+    <script src="js/socket_game.js?v=202504276"></script>
+    <script src="js/early_learn_data.js?v=202504276"></script>
+    <script src="js/early_learn.js?v=202504276"></script>
+    <script src="js/learn_zone.js?v=202504276"></script>
+
+    <script>
+        /* Sync sidebar avatar / username with existing JS that sets nav-avatar */
+        const _origSetAttribute = Element.prototype.setAttribute;
+        const _origSrcSetter = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+
+        /* Observe DOM for username changes in nav-avatar / welcome-msg */
+        const sidebarUsernameEl = document.getElementById('sidebar-username');
+        const sidebarAvatarEl = document.getElementById('sidebar-avatar-circle');
+
+        /* Mirror welcome-msg text to sidebar profile name */
+        const welcomeEl = document.getElementById('welcome-msg');
+        if (welcomeEl) {
+            const observer = new MutationObserver(() => {
+                const txt = welcomeEl.textContent || '';
+                /* welcome usually "Hello, Name!" — extract name */
+                const match = txt.match(/Hello[,\s]+(.+?)[\s!]/i);
+                if (match && sidebarUsernameEl) sidebarUsernameEl.textContent = match[1];
+            });
+            observer.observe(welcomeEl, { childList: true, characterData: true, subtree: true });
+        }
+
+        /* Mirror avatar selection to sidebar circle */
+        document.addEventListener('click', e => {
+            const opt = e.target.closest('.avatar-option');
+            if (opt) {
+                const emoji = opt.dataset.emoji;
+                if (emoji && sidebarAvatarEl) sidebarAvatarEl.textContent = emoji;
+            }
+        });
+
+        /* ── Profile Nav Dropdown ── */
+        const profileNavBtn = document.getElementById('profile-nav-btn');
+        const profileNavDropdown = document.getElementById('profile-nav-dropdown');
+
+        window.closeProfileNavDropdown = function () {
+            if (profileNavDropdown) profileNavDropdown.classList.remove('open');
+        };
+
+        if (profileNavBtn && profileNavDropdown) {
+            profileNavBtn.addEventListener('click', e => {
+                e.stopPropagation();
+                profileNavDropdown.classList.toggle('open');
+            });
+            document.addEventListener('click', e => {
+                if (!profileNavDropdown.contains(e.target) && e.target !== profileNavBtn) {
+                    closeProfileNavDropdown();
+                }
+            });
+            profileNavDropdown.addEventListener('click', e => e.stopPropagation());
+        }
+
+        // Render all Lucide icons in static HTML immediately
+        if (window.lucide) lucide.createIcons();
+    </script>
+
+</body>
+</html>

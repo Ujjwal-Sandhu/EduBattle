@@ -1,0 +1,2339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edu Battle — Compete. Learn. Level Up.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <style>
+    /* ─── CSS Variables ─────────────────────────────────────── */
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #141b2d;
+      --bg-card: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(147, 51, 234, 0.35);
+      --purple: #9333ea;
+      --pink: #ec4899;
+      --cyan: #06b6d4;
+      --yellow: #eab308;
+      --green: #22c55e;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #475569;
+      --gradient: linear-gradient(135deg, #9333ea, #ec4899);
+      --gradient-text: linear-gradient(135deg, #a855f7, #f472b6);
+      --gradient-alt: linear-gradient(135deg, #06b6d4, #9333ea);
+      --font-head: 'Outfit', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow-glow: 0 0 40px rgba(147, 51, 234, 0.25);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ─── Reset & Base ──────────────────────────────────────── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      font-family: var(--font-body);
+    }
+
+    /* ─── Utility ───────────────────────────────────────────── */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .grad-text {
+      background: var(--gradient-text);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .glass {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .section {
+      padding: 100px 0;
+    }
+
+    .section-title {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .section-sub {
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      margin-bottom: 64px;
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ─── Scroll Animations ─────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 {
+      transition-delay: 0.1s;
+    }
+
+    .reveal-delay-2 {
+      transition-delay: 0.2s;
+    }
+
+    .reveal-delay-3 {
+      transition-delay: 0.3s;
+    }
+
+    .reveal-delay-4 {
+      transition-delay: 0.4s;
+    }
+
+    .reveal-delay-5 {
+      transition-delay: 0.5s;
+    }
+
+    .reveal-delay-6 {
+      transition-delay: 0.6s;
+    }
+
+    /* ─── Buttons ───────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: all 0.25s ease;
+      letter-spacing: 0.01em;
+    }
+
+    .btn-primary {
+      background: var(--gradient);
+      color: #fff;
+      box-shadow: 0 4px 24px rgba(147, 51, 234, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(147, 51, 234, 0.6);
+    }
+
+    .btn-outline {
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      color: var(--text-primary);
+      background: transparent;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--purple);
+      background: rgba(147, 51, 234, 0.08);
+    }
+
+    .btn-lg {
+      padding: 16px 36px;
+      font-size: 1.05rem;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       NAVBAR
+    ═══════════════════════════════════════════════════════════ */
+    #navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      padding: 20px 0;
+      transition: all 0.35s ease;
+    }
+
+    #navbar.scrolled {
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      font-family: var(--font-head);
+      font-size: 1.6rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    .nav-logo .battle {
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+    }
+
+    .nav-links a {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-cta {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      z-index: 1100;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--text-primary);
+      border-radius: 2px;
+      transition: all 0.3s ease;
+    }
+
+    .hamburger.open span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+
+    .hamburger.open span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .hamburger.open span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    /* Mobile Nav Drawer */
+    .mobile-nav {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 280px;
+      height: 100vh;
+      background: #141b2d;
+      border-left: 1px solid var(--border);
+      padding: 80px 32px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1050;
+    }
+
+    .mobile-nav.open {
+      right: 0;
+    }
+
+    .mobile-nav a {
+      font-family: var(--font-head);
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      transition: color 0.2s;
+    }
+
+    .mobile-nav a:hover {
+      color: var(--text-primary);
+    }
+
+    .mobile-nav .mobile-cta {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 1040;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .overlay.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       HERO
+    ═══════════════════════════════════════════════════════════ */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding-top: 80px;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 60% 40%, rgba(147, 51, 234, 0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 50% at 20% 80%, rgba(6, 182, 212, 0.06) 0%, transparent 70%),
+        var(--bg-primary);
+      z-index: 0;
+    }
+
+    /* Faint grid pattern */
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      z-index: 0;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .hero-left {}
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(147, 51, 234, 0.12);
+      border: 1px solid rgba(147, 51, 234, 0.3);
+      border-radius: 50px;
+      padding: 6px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #c084fc;
+      margin-bottom: 24px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .hero-badge .dot {
+      width: 6px;
+      height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.3;
+      }
+    }
+
+    .hero-title {
+      font-family: var(--font-head);
+      font-size: clamp(3rem, 6vw, 5rem);
+      font-weight: 900;
+      line-height: 1.0;
+      letter-spacing: -0.04em;
+      margin-bottom: 24px;
+    }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 40px;
+      max-width: 480px;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 32px;
+      margin-top: 56px;
+      flex-wrap: wrap;
+    }
+
+    .hero-stat {}
+
+    .hero-stat .num {
+      font-family: var(--font-head);
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: var(--gradient-text);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-stat .label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Hero Visual */
+    .hero-right {
+      position: relative;
+      height: 520px;
+    }
+
+    .float-card {
+      position: absolute;
+      border-radius: var(--radius);
+      padding: 20px;
+      font-family: var(--font-head);
+    }
+
+    .float-card.quiz-card {
+      background: rgba(20, 27, 45, 0.9);
+      border: 1px solid var(--border-glow);
+      box-shadow: var(--shadow-glow);
+      width: 300px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation: float1 4s ease-in-out infinite;
+    }
+
+    .qc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .qc-subject {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #a855f7;
+      font-weight: 700;
+    }
+
+    .qc-timer {
+      background: rgba(234, 179, 8, 0.15);
+      border: 1px solid rgba(234, 179, 8, 0.3);
+      color: var(--yellow);
+      border-radius: 50px;
+      padding: 2px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .qc-question {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .qc-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .qc-opt {
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .qc-opt.neutral {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .qc-opt.correct {
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: var(--green);
+    }
+
+    .qc-opt.wrong {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #ef4444;
+    }
+
+    .float-card.leaderboard-mini {
+      background: rgba(20, 27, 45, 0.85);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      width: 200px;
+      right: 0;
+      top: 30px;
+      padding: 16px;
+      animation: float2 5s ease-in-out infinite;
+    }
+
+    .lb-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+
+    .lb-row:last-child {
+      border-bottom: none;
+    }
+
+    .lb-rank {
+      font-weight: 800;
+      color: var(--text-muted);
+      width: 14px;
+      font-family: var(--font-head);
+      font-size: 0.7rem;
+    }
+
+    .lb-rank.gold {
+      color: var(--yellow);
+    }
+
+    .lb-rank.silver {
+      color: #94a3b8;
+    }
+
+    .lb-rank.bronze {
+      color: #b45309;
+    }
+
+    .lb-name {
+      flex: 1;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .lb-xp {
+      color: #a855f7;
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+
+    .float-card.xp-badge {
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.25), rgba(236, 72, 153, 0.15));
+      border: 1px solid rgba(147, 51, 234, 0.4);
+      width: 130px;
+      left: 0;
+      top: 80px;
+      text-align: center;
+      padding: 16px;
+      animation: float3 3.5s ease-in-out infinite;
+    }
+
+    .xp-icon {
+      font-size: 2rem;
+      margin-bottom: 6px;
+    }
+
+    .xp-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #c084fc;
+    }
+
+    .xp-amount {
+      font-size: 1.5rem;
+      font-weight: 900;
+      font-family: var(--font-head);
+      background: var(--gradient-text);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .float-card.streak-card {
+      background: rgba(234, 179, 8, 0.1);
+      border: 1px solid rgba(234, 179, 8, 0.25);
+      width: 120px;
+      bottom: 80px;
+      right: 10px;
+      text-align: center;
+      padding: 14px;
+      animation: float1 4.5s ease-in-out infinite 1s;
+    }
+
+    .streak-flame {
+      font-size: 2.2rem;
+    }
+
+    .streak-count {
+      font-family: var(--font-head);
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--yellow);
+    }
+
+    .streak-label {
+      font-size: 0.65rem;
+      color: var(--yellow);
+      opacity: 0.7;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    @keyframes float1 {
+
+      0%,
+      100% {
+        transform: translate(-50%, -50%) translateY(0);
+      }
+
+      50% {
+        transform: translate(-50%, -50%) translateY(-16px);
+      }
+    }
+
+    @keyframes float2 {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-12px);
+      }
+    }
+
+    @keyframes float3 {
+
+      0%,
+      100% {
+        transform: translateY(0) rotate(-2deg);
+      }
+
+      50% {
+        transform: translateY(-10px) rotate(2deg);
+      }
+    }
+
+    /* Glow orbs behind hero visual */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .orb-1 {
+      width: 280px;
+      height: 280px;
+      background: rgba(147, 51, 234, 0.2);
+      top: 20%;
+      left: 30%;
+    }
+
+    .orb-2 {
+      width: 200px;
+      height: 200px;
+      background: rgba(236, 72, 153, 0.15);
+      bottom: 20%;
+      right: 10%;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       MARQUEE
+    ═══════════════════════════════════════════════════════════ */
+    .marquee-section {
+      padding: 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.015);
+      overflow: hidden;
+    }
+
+    .marquee-wrap {
+      display: flex;
+      overflow: hidden;
+      padding: 16px 0;
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 0;
+      white-space: nowrap;
+      animation: marquee-scroll 28s linear infinite;
+    }
+
+    .marquee-wrap:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes marquee-scroll {
+      from {
+        transform: translateX(0);
+      }
+
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    .marquee-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 32px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .marquee-item .dot {
+      color: var(--purple);
+      font-size: 1.2rem;
+    }
+
+    .marquee-item strong {
+      color: var(--text-primary);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       FEATURES
+    ═══════════════════════════════════════════════════════════ */
+    #features {
+      background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .feature-card {
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.3), transparent 60%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .feature-card:hover::before {
+      opacity: 1;
+    }
+
+    .feature-card:hover {
+      background: rgba(255, 255, 255, 0.06);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .feature-icon {
+      font-size: 2.2rem;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .feature-title {
+      font-family: var(--font-head);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text-primary);
+    }
+
+    .feature-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       HOW IT WORKS
+    ═══════════════════════════════════════════════════════════ */
+    #how-it-works {
+      background: var(--bg-secondary);
+    }
+
+    .steps-container {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      gap: 0;
+      align-items: start;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .step-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 52px;
+    }
+
+    .step-line {
+      height: 2px;
+      width: 80px;
+      background: var(--gradient);
+      position: relative;
+    }
+
+    .step-line::after {
+      content: '';
+      position: absolute;
+      right: -6px;
+      top: -4px;
+      width: 0;
+      height: 0;
+      border-left: 8px solid var(--pink);
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+    }
+
+    .step {
+      text-align: center;
+      padding: 0 16px;
+    }
+
+    .step-num {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-head);
+      font-size: 1.4rem;
+      font-weight: 900;
+      margin: 0 auto 20px;
+      box-shadow: 0 4px 20px rgba(147, 51, 234, 0.5);
+    }
+
+    .step-title {
+      font-family: var(--font-head);
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .step-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SUBJECTS
+    ═══════════════════════════════════════════════════════════ */
+    #subjects {
+      background: var(--bg-primary);
+    }
+
+    .grade-pills {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+
+    .grade-pill {
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1.5px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      transition: all 0.25s;
+      cursor: pointer;
+    }
+
+    .grade-pill:hover {
+      border-color: var(--purple);
+      color: var(--text-primary);
+    }
+
+    .grade-pill.active {
+      background: var(--gradient);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(147, 51, 234, 0.4);
+    }
+
+    .subjects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px;
+    }
+
+    .subject-card {
+      border-radius: var(--radius-sm);
+      padding: 24px 20px;
+      text-align: center;
+      transition: all 0.25s;
+      cursor: default;
+      animation: fadeInUp 0.4s ease both;
+    }
+
+    .subject-card:hover {
+      background: rgba(255, 255, 255, 0.07);
+      transform: translateY(-3px);
+    }
+
+    .subject-emoji {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .subject-name {
+      font-family: var(--font-head);
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .subject-count {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       LEADERBOARD PREVIEW
+    ═══════════════════════════════════════════════════════════ */
+    #leaderboard {
+      background: var(--bg-secondary);
+    }
+
+    .lb-table-wrap {
+      max-width: 700px;
+      margin: 0 auto 40px;
+    }
+
+    .lb-header {
+      display: grid;
+      grid-template-columns: 50px 1fr 80px 80px 80px;
+      gap: 8px;
+      padding: 10px 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .lb-entry {
+      display: grid;
+      grid-template-columns: 50px 1fr 80px 80px 80px;
+      gap: 8px;
+      align-items: center;
+      padding: 14px 20px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      transition: all 0.25s;
+    }
+
+    .lb-entry:hover {
+      border-color: var(--border-glow);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .lb-entry.rank-1 {
+      background: linear-gradient(90deg, rgba(234, 179, 8, 0.08), transparent);
+      border-color: rgba(234, 179, 8, 0.3);
+    }
+
+    .lb-entry.rank-2 {
+      background: linear-gradient(90deg, rgba(148, 163, 184, 0.06), transparent);
+      border-color: rgba(148, 163, 184, 0.2);
+    }
+
+    .lb-entry.rank-3 {
+      background: linear-gradient(90deg, rgba(180, 83, 9, 0.08), transparent);
+      border-color: rgba(180, 83, 9, 0.25);
+    }
+
+    .lb-pos {
+      font-family: var(--font-head);
+      font-weight: 900;
+      font-size: 1rem;
+      text-align: center;
+    }
+
+    .lb-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lb-avatar {
+      font-size: 1.6rem;
+    }
+
+    .lb-username {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .lb-grade-tag {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .lb-level {
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--cyan);
+    }
+
+    .lb-xp-val {
+      text-align: center;
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 0.9rem;
+      background: var(--gradient-text);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .lb-wins {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .lb-cta {
+      text-align: center;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       TESTIMONIALS
+    ═══════════════════════════════════════════════════════════ */
+    #testimonials {
+      background: var(--bg-primary);
+    }
+
+    .test-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .test-card {
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      position: relative;
+      transition: all 0.3s;
+    }
+
+    .test-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .test-quote-icon {
+      font-size: 3rem;
+      line-height: 1;
+      color: var(--purple);
+      opacity: 0.4;
+      font-family: Georgia, serif;
+      margin-bottom: 4px;
+    }
+
+    .test-text {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .test-footer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .test-avatar {
+      font-size: 2rem;
+    }
+
+    .test-name {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .test-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .test-stars {
+      margin-left: auto;
+      color: var(--yellow);
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       CTA BANNER
+    ═══════════════════════════════════════════════════════════ */
+    #cta-banner {
+      background: var(--gradient);
+      position: relative;
+      overflow: hidden;
+      padding: 80px 0;
+    }
+
+    #cta-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .cta-inner {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .cta-inner h2 {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    .cta-inner p {
+      font-size: 1.1rem;
+      opacity: 0.85;
+      margin-bottom: 36px;
+    }
+
+    .btn-white {
+      background: #fff;
+      color: var(--purple);
+      font-weight: 800;
+      font-size: 1.05rem;
+      padding: 16px 40px;
+      border-radius: 50px;
+      transition: all 0.25s;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-white:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       MODAL
+    ═══════════════════════════════════════════════════════════ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(6px);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-box {
+      background: #1a2236;
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      padding: 40px;
+      width: 100%;
+      max-width: 440px;
+      margin: 16px;
+      transform: scale(0.92) translateY(20px);
+      transition: transform 0.3s ease;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-overlay.open .modal-box {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .modal-title {
+      font-family: var(--font-head);
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.07);
+      border: none;
+      color: var(--text-primary);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .form-field {
+      margin-bottom: 18px;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+      letter-spacing: 0.03em;
+    }
+
+    .form-field input,
+    .form-field select {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus {
+      outline: none;
+      border-color: var(--purple);
+      background: rgba(147, 51, 234, 0.05);
+    }
+
+    .form-field select {
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .form-field select option {
+      background: #1a2236;
+    }
+
+    .modal-submit {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--gradient);
+      color: #fff;
+      font-family: var(--font-head);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s;
+      box-shadow: 0 4px 20px rgba(147, 51, 234, 0.4);
+      margin-top: 8px;
+    }
+
+    .modal-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(147, 51, 234, 0.6);
+    }
+
+    .modal-login-link {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .modal-login-link a {
+      color: #a855f7;
+      font-weight: 600;
+    }
+
+    .modal-login-link a:hover {
+      text-decoration: underline;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════════════════════════ */
+    #footer {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      padding: 72px 0 0;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+      gap: 48px;
+      padding-bottom: 64px;
+    }
+
+    .footer-col h4 {
+      font-family: var(--font-head);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .footer-col ul li {
+      margin-bottom: 10px;
+    }
+
+    .footer-col ul li a {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+
+    .footer-col ul li a:hover {
+      color: var(--text-primary);
+    }
+
+    .footer-logo {
+      font-family: var(--font-head);
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin-bottom: 10px;
+    }
+
+    .footer-tagline {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 200px;
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .social-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .social-icon:hover {
+      border-color: var(--purple);
+      background: rgba(147, 51, 234, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .footer-byline {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border);
+      padding: 20px 0;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════════════════════ */
+    @media (max-width: 1024px) {
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .steps-container {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .step-connector {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+
+      .nav-links,
+      .nav-cta {
+        display: none;
+      }
+
+      .hamburger {
+        display: flex;
+      }
+
+      .hero-inner {
+        grid-template-columns: 1fr;
+        gap: 48px;
+      }
+
+      .hero-right {
+        height: 320px;
+      }
+
+      .float-card.quiz-card {
+        width: 240px;
+      }
+
+      .float-card.leaderboard-mini {
+        width: 150px;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .test-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 36px;
+      }
+
+      .lb-header {
+        display: none;
+      }
+
+      .lb-entry {
+        grid-template-columns: 40px 1fr 70px;
+      }
+
+      .lb-level,
+      .lb-wins {
+        display: none;
+      }
+
+      .section {
+        padding: 72px 0;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .hero-stats {
+        gap: 20px;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-right {
+        height: 280px;
+      }
+
+      .float-card.leaderboard-mini {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav id="navbar">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="#" class="nav-logo">Edu <span class="battle">Battle</span></a>
+        <ul class="nav-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#subjects">Subjects</a></li>
+          <li><a href="#leaderboard">Leaderboard</a></li>
+        </ul>
+        <div class="nav-cta">
+          <button class="btn btn-outline" onclick="openModal('login')">Login</button>
+          <button class="btn btn-primary" onclick="openModal('register')">Join Free</button>
+        </div>
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Nav -->
+  <div class="overlay" id="overlay" onclick="closeMobileNav()"></div>
+  <nav class="mobile-nav" id="mobileNav">
+    <a href="#features" onclick="closeMobileNav()">Features</a>
+    <a href="#how-it-works" onclick="closeMobileNav()">How It Works</a>
+    <a href="#subjects" onclick="closeMobileNav()">Subjects</a>
+    <a href="#leaderboard" onclick="closeMobileNav()">Leaderboard</a>
+    <div class="mobile-cta">
+      <button class="btn btn-outline" style="width:100%;justify-content:center;"
+        onclick="openModal('login');closeMobileNav()">Login</button>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;"
+        onclick="openModal('register');closeMobileNav()">Join Free</button>
+    </div>
+  </nav>
+
+  <!-- ═══ HERO ═══ -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="container">
+      <div class="hero-inner">
+        <!-- Left -->
+        <div class="hero-left">
+
+          <h1 class="hero-title">
+            Learn<br>Compete<br><span class="grad-text">Level Up</span>
+          </h1>
+          <p class="hero-sub">Join real-time quiz battles, challenge friends, and master your syllabus.</p>
+          <div class="hero-cta">
+            <button class="btn btn-primary btn-lg" onclick="openModal('register')">⚔️ Start Battling — It's
+              Free</button>
+            <a href="#subjects" class="btn btn-ghost btn-lg">Explore Subjects</a>
+          </div>
+
+        </div>
+        <!-- Right Visual -->
+        <div class="hero-right">
+          <div class="orb orb-1"></div>
+          <div class="orb orb-2"></div>
+          <!-- Quiz Card -->
+          <div class="float-card quiz-card glass">
+            <div class="qc-top">
+              <span class="qc-subject">Physics · Class 11</span>
+              <span class="qc-timer">⏱ 12s</span>
+            </div>
+            <p class="qc-question">A projectile is fired at 45°. What is the ratio of max height to range?</p>
+            <div class="qc-options">
+              <div class="qc-opt neutral">1:2</div>
+              <div class="qc-opt correct">1:4 ✓</div>
+              <div class="qc-opt wrong">2:1</div>
+              <div class="qc-opt neutral">1:8</div>
+            </div>
+          </div>
+          <!-- Leaderboard Mini -->
+          <div class="float-card leaderboard-mini">
+            <div class="lb-title">🏆 Live Rankings</div>
+            <div class="lb-row"><span class="lb-rank gold">1</span><span class="lb-name">Arjun S.</span><span
+                class="lb-xp">+840</span></div>
+            <div class="lb-row"><span class="lb-rank silver">2</span><span class="lb-name">Priya K.</span><span
+                class="lb-xp">+720</span></div>
+            <div class="lb-row"><span class="lb-rank bronze">3</span><span class="lb-name">Rahul M.</span><span
+                class="lb-xp">+610</span></div>
+            <div class="lb-row"><span class="lb-rank" style="color:#475569">4</span><span class="lb-name">Sneha
+                T.</span><span class="lb-xp">+580</span></div>
+          </div>
+          <!-- XP Badge -->
+          <div class="float-card xp-badge">
+            <div class="xp-icon">🎖️</div>
+            <div class="xp-label">XP Earned</div>
+            <div class="xp-amount">+340</div>
+          </div>
+          <!-- Streak Card -->
+          <div class="float-card streak-card">
+            <div class="streak-flame">🔥</div>
+            <div class="streak-count">14</div>
+            <div class="streak-label">Day Streak</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+  <!-- ═══ FEATURES ═══ -->
+  <section id="features" class="section">
+    <div class="container">
+      <h2 class="section-title reveal">Why Students Love <span class="grad-text">Edu Battle</span></h2>
+      <p class="section-sub reveal">Everything you need to make studying feel like a game — because it is.</p>
+      <div class="features-grid">
+        <div class="feature-card glass reveal reveal-delay-1">
+          <span class="feature-icon">⚔️</span>
+          <h3 class="feature-title">Real-Time PvP Battles</h3>
+          <p class="feature-desc">Challenge friends or get matched with random players globally in live quiz rooms.
+            Answer faster, score higher, win glory.</p>
+        </div>
+        <div class="feature-card glass reveal reveal-delay-2">
+          <span class="feature-icon">🎓</span>
+          <h3 class="feature-title">Study Mode</h3>
+          <p class="feature-desc">Practice solo with curated questions perfectly mapped to your class syllabus — NCERT,
+            CBSE, JEE, and BTech CSE.</p>
+        </div>
+        <div class="feature-card glass reveal reveal-delay-3">
+          <span class="feature-icon">📅</span>
+          <h3 class="feature-title">Daily Challenges</h3>
+          <p class="feature-desc">Fresh questions every day. Maintain streaks for XP boosts and unlock rare badges only
+            available to consistent players.</p>
+        </div>
+        <div class="feature-card glass reveal reveal-delay-4">
+          <span class="feature-icon">🏆</span>
+          <h3 class="feature-title">Leaderboard & Badges</h3>
+          <p class="feature-desc">Climb weekly and all-time ranks. Unlock 15+ achievement badges — from "First Blood" to
+            "Syllabus Slayer."</p>
+        </div>
+        <div class="feature-card glass reveal reveal-delay-5">
+          <span class="feature-icon">🧠</span>
+          <h3 class="feature-title">Learn Zone</h3>
+          <p class="feature-desc">Access curated YouTube playlists, NCERT PDFs, and community notes — all organized by
+            subject and chapter.</p>
+        </div>
+        <div class="feature-card glass reveal reveal-delay-6">
+          <span class="feature-icon">⚡</span>
+          <h3 class="feature-title">Adaptive Difficulty</h3>
+          <p class="feature-desc">Easy, Medium, and Hard modes that adapt to your performance. The AI adjusts question
+            selection to keep you in the zone.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ HOW IT WORKS ═══ -->
+  <section id="how-it-works" class="section">
+    <div class="container">
+      <h2 class="section-title reveal">Enter the Arena in <span class="grad-text">60 Seconds</span></h2>
+      <p class="section-sub reveal">No setup, no fees. Just pick your grade and start battling.</p>
+      <div class="steps-container">
+        <div class="step reveal reveal-delay-1">
+          <div class="step-num">1</div>
+          <h3 class="step-title">Pick Your Grade</h3>
+          <p class="step-desc">Choose from Class 8 to BTech CSE. Your subjects and syllabus auto-load instantly — zero
+            configuration.</p>
+        </div>
+        <div class="step-connector reveal">
+          <div class="step-line"></div>
+        </div>
+        <div class="step reveal reveal-delay-2">
+          <div class="step-num">2</div>
+          <h3 class="step-title">Choose Your Mode</h3>
+          <p class="step-desc">Solo practice, quick match against a stranger, or create a private room and invite your
+            squad.</p>
+        </div>
+        <div class="step-connector reveal">
+          <div class="step-line"></div>
+        </div>
+        <div class="step reveal reveal-delay-3">
+          <div class="step-num">3</div>
+          <h3 class="step-title">Battle & Earn XP</h3>
+          <p class="step-desc">Answer fast, score higher, rank up the leaderboard, and unlock badges. Your syllabus
+            mastery levels up with you.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SUBJECTS ═══ -->
+  <section id="subjects" class="section">
+    <div class="container">
+      <h2 class="section-title reveal">Syllabus-Aligned <span class="grad-text">Content</span></h2>
+      <p class="section-sub reveal">Every question mapped to your exact board and grade. No filler, only what matters.
+      </p>
+      <div class="grade-pills reveal">
+        <button class="grade-pill active" data-grade="class8">Class 8</button>
+        <button class="grade-pill" data-grade="class9">Class 9</button>
+        <button class="grade-pill" data-grade="class10">Class 10</button>
+        <button class="grade-pill" data-grade="class11">Class 11</button>
+        <button class="grade-pill" data-grade="class12">Class 12</button>
+
+      </div>
+      <div class="subjects-grid" id="subjectsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ═══ LEADERBOARD ═══ -->
+  <section id="leaderboard" class="section">
+    <div class="container">
+      <h2 class="section-title reveal">This Week's <span class="grad-text">Top Warriors</span></h2>
+      <p class="section-sub reveal">The battle never stops. See who's climbing the ranks right now.</p>
+      <div class="lb-table-wrap reveal">
+        <div class="lb-header">
+          <div>#</div>
+          <div>Player</div>
+          <div>Level</div>
+          <div>XP</div>
+          <div>Wins</div>
+        </div>
+        <div class="lb-entry rank-1">
+          <div class="lb-pos">👑</div>
+          <div class="lb-user"><span class="lb-avatar">🦁</span>
+            <div>
+              <div class="lb-username">ArjunSharma99</div>
+              <div class="lb-grade-tag">Class 12 · JEE</div>
+            </div>
+          </div>
+          <div class="lb-level">Lv 38</div>
+          <div class="lb-xp-val">14,820</div>
+          <div class="lb-wins">94W</div>
+        </div>
+        <div class="lb-entry rank-2">
+          <div class="lb-pos">🥈</div>
+          <div class="lb-user"><span class="lb-avatar">🐉</span>
+            <div>
+              <div class="lb-username">PriyaKumar</div>
+              <div class="lb-grade-tag">BTech CSE · Y2</div>
+            </div>
+          </div>
+          <div class="lb-level">Lv 35</div>
+          <div class="lb-xp-val">13,250</div>
+          <div class="lb-wins">87W</div>
+        </div>
+        <div class="lb-entry rank-3">
+          <div class="lb-pos">🥉</div>
+          <div class="lb-user"><span class="lb-avatar">🐺</span>
+            <div>
+              <div class="lb-username">RahulMehra</div>
+              <div class="lb-grade-tag">Class 11 · NEET</div>
+            </div>
+          </div>
+          <div class="lb-level">Lv 31</div>
+          <div class="lb-xp-val">11,900</div>
+          <div class="lb-wins">79W</div>
+        </div>
+        <div class="lb-entry">
+          <div class="lb-pos" style="color:var(--text-muted);font-size:0.9rem;">4</div>
+          <div class="lb-user"><span class="lb-avatar">🦊</span>
+            <div>
+              <div class="lb-username">SnehaThakur</div>
+              <div class="lb-grade-tag">Class 12 · PCM</div>
+            </div>
+          </div>
+          <div class="lb-level">Lv 28</div>
+          <div class="lb-xp-val">10,440</div>
+          <div class="lb-wins">71W</div>
+        </div>
+        <div class="lb-entry">
+          <div class="lb-pos" style="color:var(--text-muted);font-size:0.9rem;">5</div>
+          <div class="lb-user"><span class="lb-avatar">🐯</span>
+            <div>
+              <div class="lb-username">VikasNair</div>
+              <div class="lb-grade-tag">BTech CSE · Y3</div>
+            </div>
+          </div>
+          <div class="lb-level">Lv 26</div>
+          <div class="lb-xp-val">9,870</div>
+          <div class="lb-wins">65W</div>
+        </div>
+      </div>
+      <div class="lb-cta reveal">
+        <p style="color:var(--text-secondary);margin-bottom:20px;">Your name could be up there. It starts with one
+          battle.</p>
+        <button class="btn btn-primary btn-lg" onclick="openModal('register')">🚀 Climb the Ranks — Create
+          Account</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ TESTIMONIALS ═══ -->
+  <section id="testimonials" class="section">
+    <div class="container">
+      <h2 class="section-title reveal">What <span class="grad-text">Students Say</span></h2>
+      <p class="section-sub reveal">From Class 8 to final-year engineering — students who turned battles into board
+        results.</p>
+      <div class="test-grid">
+        <div class="test-card glass reveal reveal-delay-1">
+          <div class="test-quote-icon">"</div>
+          <p class="test-text">I went from dreading Physics to topping my class leaderboard. The streak system keeps me
+            coming back every single day without fail. My board exam score went up by 18 marks.</p>
+          <div class="test-footer">
+            <span class="test-avatar">👦</span>
+            <div>
+              <div class="test-name">Arjun Mehta</div>
+              <div class="test-meta">Class 11, Delhi</div>
+            </div>
+            <div class="test-stars">★★★★★</div>
+          </div>
+        </div>
+        <div class="test-card glass reveal reveal-delay-2">
+          <div class="test-quote-icon">"</div>
+          <p class="test-text">DSA used to feel impossible until I started doing daily battles on Edu Battle. The PvP
+            mode against my roommates made it actually fun. Cracked my placement interview in 3 months.</p>
+          <div class="test-footer">
+            <span class="test-avatar">👩</span>
+            <div>
+              <div class="test-name">Riya Joshi</div>
+              <div class="test-meta">BTech CSE, Year 3</div>
+            </div>
+            <div class="test-stars">★★★★★</div>
+          </div>
+        </div>
+        <div class="test-card glass reveal reveal-delay-3">
+          <div class="test-quote-icon">"</div>
+          <p class="test-text">Class 10 boards felt overwhelming. But competing on Edu Battle made revision feel like a
+            game. I finished in the top 5% of my school and I genuinely enjoyed the preparation.</p>
+          <div class="test-footer">
+            <span class="test-avatar">👦</span>
+            <div>
+              <div class="test-name">Kabir Singh</div>
+              <div class="test-meta">Class 10, Mumbai</div>
+            </div>
+            <div class="test-stars">★★★★★</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CTA BANNER ═══ -->
+  <section id="cta-banner">
+    <div class="container">
+      <div class="cta-inner reveal">
+        <h2>Ready to turn studying into a battle?</h2>
+        <p>Join 50,000+ students who've made learning their superpower.</p>
+        <button class="btn btn-white" onclick="openModal('register')">⚔️ Create Free Account</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer id="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="footer-logo">Edu <span class="grad-text">Battle</span></div>
+          <p class="footer-tagline">Turning India's classrooms into arenas. One battle at a time.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#">Dashboard</a></li>
+            <li><a href="#">Learn Zone</a></li>
+            <li><a href="#leaderboard">Leaderboard</a></li>
+            <li><a href="#">Daily Challenge</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="#">Help Center</a></li>
+            <li><a href="#">Contact Us</a></li>
+            <li><a href="#">Report a Bug</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Community</h4>
+          <div class="social-icons">
+            <div class="social-icon" title="GitHub">⌨️</div>
+            <div class="social-icon" title="Twitter/X">𝕏</div>
+            <div class="social-icon" title="Discord">💬</div>
+          </div>
+          <p class="footer-byline">Built for students,<br>by students. 🇮🇳</p>
+        </div>
+      </div>
+      <div class="footer-bottom">© 2025 Edu Battle. All rights reserved. Made with ❤️ for curious minds.</div>
+    </div>
+  </footer>
+
+  <!-- ═══ AUTH MODAL ═══ -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box" id="loginModal" style="display: none;">
+      <div class="modal-header">
+        <h3 class="modal-title">Welcome <span class="grad-text">Back</span></h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div id="login-flash-msg" style="display: none; padding: 10px; border-radius: 8px; margin-bottom: 15px; text-align: center; font-size: 0.9rem; font-weight: 600; background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.4); color: var(--green);"></div>
+      <form id="index-login-form">
+        <div class="form-field">
+          <label>Email Address</label>
+          <input type="email" id="login-id" placeholder="you@example.com" required />
+        </div>
+        <div class="form-field">
+          <label>Password</label>
+          <input type="password" id="login-pass" placeholder="••••••••" required />
+        </div>
+        <div style="text-align: right; margin-top: -10px; margin-bottom: 15px;">
+          <a href="#" onclick="switchModal('forgot')" style="font-size: 0.8rem; color: var(--text-muted);">Forgot password?</a>
+        </div>
+        <button type="submit" class="modal-submit">⚔️ Login to Battle</button>
+      </form>
+      <p class="modal-login-link">Don't have an account? <a href="#" onclick="switchModal('register')">Register Now</a>
+      </p>
+    </div>
+
+    <div class="modal-box" id="registerModal" style="display: none;">
+      <div class="modal-header">
+        <h3 class="modal-title">Join <span class="grad-text">Edu Battle</span></h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <form id="index-register-form">
+        <div class="form-field">
+          <label>Full Name</label>
+          <input type="text" id="reg-name" placeholder="Your name" required />
+        </div>
+        <div class="form-field">
+          <label>Email Address</label>
+          <input type="email" id="reg-mail" placeholder="you@example.com" required />
+        </div>
+        <div class="form-field">
+          <label>Password</label>
+          <input type="password" id="reg-pass" placeholder="Min. 6 characters" required />
+        </div>
+        <div class="form-field">
+          <label>Confirm Password</label>
+          <input type="password" id="reg-confirm" placeholder="Repeat password" required />
+        </div>
+        <div class="form-field">
+          <label>Grade / Year</label>
+          <select id="reg-grade" required>
+<option value="" disabled selected>Select your grade</option>
+            <option>Nursery</option>
+            <option>LKG</option>
+            <option>UKG</option>
+            <option>Class 1</option>
+            <option>Class 2</option>
+            <option>Class 3</option>
+            <option>Class 4</option>
+            <option>Class 5</option>
+            <option>Class 6</option>
+            <option>Class 7</option>
+            <option>Class 8</option>
+            <option>Class 9</option>
+            <option>Class 10</option>
+            <option value="Class 11 Science">Class 11 Science</option>
+            <option value="Class 11 Commerce">Class 11 Commerce</option>
+            <option value="Class 11 Humanities">Class 11 Humanities</option>
+            <option value="Class 12 Science">Class 12 Science</option>
+            <option value="Class 12 Commerce">Class 12 Commerce</option>
+            <option value="Class 12 Humanities">Class 12 Humanities</option>
+
+          </select>
+        </div>
+        <button type="submit" class="modal-submit">⚔️ Create My Account</button>
+      </form>
+      <p class="modal-login-link">Already have an account? <a href="#" onclick="switchModal('login')">Log in</a></p>
+    </div>
+
+    <div class="modal-box" id="forgotModal" style="display: none;">
+      <div class="modal-header">
+        <h3 class="modal-title">Reset <span class="grad-text">Password</span></h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <form id="index-forgot-form">
+        <div class="form-field">
+          <label>Email Address</label>
+          <input type="email" id="forgot-mail" placeholder="you@example.com" required />
+        </div>
+        <button type="submit" class="modal-submit">Send Reset Link</button>
+      </form>
+      <p class="modal-login-link">Remember your password? <a href="#" onclick="switchModal('login')">Back to Login</a></p>
+    </div>
+  </div>
+
+  <script>
+    /* ─── Navbar scroll ─────────────────────────────── */
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    /* ─── Hamburger menu ────────────────────────────── */
+    const hamburger = document.getElementById('hamburger');
+    const mobileNav = document.getElementById('mobileNav');
+    const overlay = document.getElementById('overlay');
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      mobileNav.classList.toggle('open');
+      overlay.classList.toggle('show');
+      document.body.style.overflow = mobileNav.classList.contains('open') ? 'hidden' : '';
+    });
+    function closeMobileNav() {
+      hamburger.classList.remove('open');
+      mobileNav.classList.remove('open');
+      overlay.classList.remove('show');
+      document.body.style.overflow = '';
+    }
+
+    /* ─── Modal ─────────────────────────────────────── */
+    const modalOverlay = document.getElementById('modalOverlay');
+    const loginModal = document.getElementById('loginModal');
+    const registerModal = document.getElementById('registerModal');
+    const forgotModal = document.getElementById('forgotModal');
+
+    function openModal(type = 'login') {
+      const flashMsg = document.getElementById('login-flash-msg');
+      if (flashMsg) flashMsg.style.display = 'none';
+      modalOverlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      switchModal(type);
+    }
+
+    function closeModal() {
+      modalOverlay.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function switchModal(type) {
+      if (type !== 'login') {
+        const flashMsg = document.getElementById('login-flash-msg');
+        if (flashMsg) flashMsg.style.display = 'none';
+      }
+      loginModal.style.display = type === 'login' ? 'block' : 'none';
+      registerModal.style.display = type === 'register' ? 'block' : 'none';
+      forgotModal.style.display = type === 'forgot' ? 'block' : 'none';
+    }
+
+    modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    // Handle Login
+    document.getElementById('index-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const identifier = document.getElementById('login-id').value;
+      const password = document.getElementById('login-pass').value;
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.msg || 'Login failed');
+          return;
+        }
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        window.location.href = '/dashboard.html';
+      } catch (err) {
+        console.error(err);
+        alert('Server error. Please try again later.');
+      }
+    });
+
+    // Handle Register
+    document.getElementById('index-register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name     = document.getElementById('reg-name').value.trim();
+      const email    = document.getElementById('reg-mail').value.trim();
+      const password = document.getElementById('reg-pass').value;
+      const confirm  = document.getElementById('reg-confirm').value;
+      const grade    = document.getElementById('reg-grade').value;
+
+      if (password.length < 6) {
+        alert('Password must be at least 6 characters.');
+        return;
+      }
+
+      if (password !== confirm) {
+        alert('Passwords do not match.');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password, userClass: grade })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.msg || 'Registration failed');
+          return;
+        }
+        
+        // Show success message and switch to login
+        const flashMsg = document.getElementById('login-flash-msg');
+        if (flashMsg) {
+          flashMsg.textContent = '✅ Account created! Please log in.';
+          flashMsg.style.display = 'block';
+        }
+        switchModal('login');
+      } catch (err) {
+        console.error(err);
+        alert('Server error. Please try again later.');
+      }
+    });
+
+    // Handle Forgot Password
+    document.getElementById('index-forgot-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      alert("Password reset link sent to your email.");
+      switchModal('login');
+    });
+
+    /* ─── Scroll reveal ─────────────────────────────── */
+    const reveals = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    reveals.forEach(el => revealObserver.observe(el));
+
+
+
+    /* ─── Subject Switcher ──────────────────────────── */
+    const subjectsData = {
+      class8: [
+        { e: '➕', n: 'Mathematics', c: '320 Questions' },
+        { e: '🔬', n: 'Science', c: '280 Questions' },
+        { e: '📖', n: 'English', c: '200 Questions' },
+        { e: '🏛️', n: 'Social Studies', c: '240 Questions' },
+        { e: '🌐', n: 'Geography', c: '180 Questions' },
+        { e: '📜', n: 'History', c: '160 Questions' },
+      ],
+      class9: [
+        { e: '➕', n: 'Mathematics', c: '380 Questions' },
+        { e: '⚗️', n: 'Chemistry', c: '260 Questions' },
+        { e: '🔭', n: 'Physics', c: '290 Questions' },
+        { e: '🌿', n: 'Biology', c: '240 Questions' },
+        { e: '🌍', n: 'Geography', c: '200 Questions' },
+        { e: '💻', n: 'IT Basics', c: '150 Questions' },
+      ],
+      class10: [
+        { e: '➕', n: 'Mathematics', c: '440 Questions' },
+        { e: '🔭', n: 'Physics', c: '320 Questions' },
+        { e: '⚗️', n: 'Chemistry', c: '300 Questions' },
+        { e: '🌿', n: 'Biology', c: '280 Questions' },
+        { e: '🌍', n: 'Social Science', c: '360 Questions' },
+        { e: '📖', n: 'English', c: '220 Questions' },
+      ],
+      class11: [
+        { e: '🔭', n: 'Physics', c: '520 Questions' },
+        { e: '⚗️', n: 'Chemistry', c: '480 Questions' },
+        { e: '➕', n: 'Mathematics', c: '560 Questions' },
+        { e: '🌿', n: 'Biology', c: '400 Questions' },
+        { e: '📊', n: 'Economics', c: '300 Questions' },
+        { e: '💼', n: 'Accountancy', c: '280 Questions' },
+      ],
+      class12: [
+        { e: '🔭', n: 'Physics', c: '600 Questions' },
+        { e: '⚗️', n: 'Chemistry', c: '580 Questions' },
+        { e: '➕', n: 'Mathematics', c: '640 Questions' },
+        { e: '🌿', n: 'Biology', c: '520 Questions' },
+        { e: '📊', n: 'Economics', c: '360 Questions' },
+        { e: '💻', n: 'CS / IP', c: '280 Questions' },
+      ],
+
+    };
+
+    function renderSubjects(grade) {
+      const grid = document.getElementById('subjectsGrid');
+      const data = subjectsData[grade] || [];
+      grid.innerHTML = data.map((s, i) =>
+        `<div class="subject-card glass" style="animation-delay:${i * 0.06}s">
+        <div class="subject-emoji">${s.e}</div>
+        <div class="subject-name">${s.n}</div>
+        <div class="subject-count">${s.c}</div>
+      </div>`
+      ).join('');
+    }
+    renderSubjects('class8');
+
+    document.querySelectorAll('.grade-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.grade-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        renderSubjects(pill.dataset.grade);
+      });
+    });
+  </script>
+</body>
+
+</html>
